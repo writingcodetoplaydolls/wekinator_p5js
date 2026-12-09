@@ -1,0 +1,500 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Collective motion · spatial listening</title><style>body{margin:0;background:#000;color:#eee;font:14px/1.5 system-ui,sans-serif}header{padding:14px 18px;border-bottom:1px solid #444}h1{font:500 24px Georgia,serif;margin:0 0 4px}p{margin:0;color:#b6b2a8}main{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}iframe{width:100%;height:760px;border:1px solid #333;box-sizing:border-box}@media(max-width:850px){main{grid-template-columns:1fr}iframe{height:740px}}</style></head><body><header><h1>Collective motion · spatial listening</h1><p>Choose an ion mode, then start audio in the spatial panel. Use headphones. This offline preview uses calculated tones only; the website package adds the Wekinator / ChucK connection.</p></header><main><iframe title="Ion modes" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Ion modes · input&lt;/title&gt;
+  &lt;style&gt;
+    /* The thesis palette (MaximalistMethodology/PALETTE.md) and the thesis
+       type: Georgia for the sentence, the system sans for the controls, a
+       monospace for the numbers. No fonts are fetched. */
+    :root {
+      --bg: #000; --ink: #fff; --ink-soft: #b6b2a8; --ink-faint: #837f76;
+      --rule: rgba(255, 255, 255, .26);
+      --periwinkle: #6777B6; --amber: #E1903E; --rose: #D17089; --greyblue: #92A2A6;
+      --serif: Georgia, &quot;Iowan Old Style&quot;, &quot;Times New Roman&quot;, serif;
+      --sans: &quot;Segoe UI&quot;, system-ui, -apple-system, sans-serif;
+      --mono: Consolas, &quot;SF Mono&quot;, ui-monospace, monospace;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+    #swaybreathing-sketch {
+      position: fixed; inset: 0;
+      display: grid; grid-template-rows: minmax(125px, 1fr) auto auto auto; overflow: auto; gap: .45rem;
+      padding: .5rem .75rem .65rem; font: 14px/1.4 var(--sans);
+    }
+    .stage { position: relative; min-height: 0; }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .controls { display: flex; flex-wrap: wrap; gap: .3rem .9rem; align-items: center; }
+    .modes-row { flex-basis: 100%; }
+    .group { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+    .group &gt; .lab { color: var(--ink-faint); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+    button {
+      font: inherit; font-size: 13px; color: var(--ink); background: transparent; cursor: pointer;
+      border: 1px solid var(--rule); border-radius: 3px; padding: .12rem .5rem; white-space: nowrap;
+    }
+    button:hover { border-color: var(--ink); }
+    button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    button[aria-pressed=&quot;true&quot;] { background: var(--amber); color: #1a1200; border-color: var(--amber); }
+    button .w { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); margin-left: .4em; }
+    button[aria-pressed=&quot;true&quot;] .w { color: #4a3000; }
+    input[type=range] { accent-color: var(--amber); width: 100px; margin: 0; }
+    .mono { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); min-width: 3.2em; }
+    .note { margin: 0; font: italic 14px/1.4 var(--serif); color: var(--ink-soft); max-width: 80ch; }
+    .note b { font-style: normal; font-weight: 600; color: var(--ink); }
+    @media (max-height: 340px) { .note { display: none; } }
+    @media (max-width: 420px) { .note { font-size: 13px; } input[type=range] { width: 80px; } }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body data-role=&quot;input&quot;&gt;
+  &lt;div id=&quot;swaybreathing-sketch&quot;&gt;
+    &lt;div class=&quot;stage&quot;&gt;&lt;canvas id=&quot;c&quot; width=&quot;1600&quot; height=&quot;600&quot; aria-label=&quot;a chain of trapped ions vibrating in axial and transverse normal modes&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+    &lt;div class=&quot;controls&quot;&gt;
+      &lt;div class=&quot;group modes-row&quot; id=&quot;axial-modes&quot;&gt;&lt;span class=&quot;lab&quot;&gt;along the chain&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;group modes-row&quot; id=&quot;radial-modes&quot;&gt;&lt;span class=&quot;lab&quot;&gt;sideways&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;group&quot;&gt;&lt;button id=&quot;layer&quot; aria-pressed=&quot;false&quot;&gt;Layer modes&lt;/button&gt;&lt;/div&gt;
+      &lt;div class=&quot;group&quot;&gt;&lt;label class=&quot;lab&quot; for=&quot;n&quot;&gt;ions&lt;/label&gt;&lt;input id=&quot;n&quot; type=&quot;range&quot; min=&quot;2&quot; max=&quot;7&quot; value=&quot;5&quot;&gt;&lt;span class=&quot;mono&quot; id=&quot;nval&quot;&gt;5&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;group&quot;&gt;&lt;label class=&quot;lab&quot; for=&quot;radial&quot;&gt;sideways trap strength&lt;/label&gt;&lt;input id=&quot;radial&quot; type=&quot;range&quot; min=&quot;1.2&quot; max=&quot;6&quot; step=&quot;0.01&quot; value=&quot;4&quot;&gt;&lt;span class=&quot;mono&quot; id=&quot;radval&quot;&gt;4.00&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;group&quot;&gt;&lt;label class=&quot;lab&quot; for=&quot;amp&quot;&gt;amplitude&lt;/label&gt;&lt;input id=&quot;amp&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;45&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;group&quot;&gt;&lt;label class=&quot;lab&quot; for=&quot;leak&quot;&gt;leak&lt;/label&gt;&lt;input id=&quot;leak&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;0&quot;&gt;&lt;span class=&quot;mono&quot; id=&quot;leakval&quot;&gt;sealed&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;group&quot;&gt;
+        &lt;button id=&quot;pluck&quot;&gt;Pluck along&lt;/button&gt;
+        &lt;button id=&quot;pluckside&quot;&gt;Pluck sideways&lt;/button&gt;
+        &lt;button id=&quot;strike&quot;&gt;Strike again&lt;/button&gt;
+        &lt;button id=&quot;hear&quot; aria-pressed=&quot;false&quot;&gt;Hear it&lt;/button&gt;
+        &lt;button id=&quot;pause&quot; aria-pressed=&quot;false&quot;&gt;Pause&lt;/button&gt;
+        &lt;label class=&quot;lab&quot; for=&quot;localvolume&quot;&gt;Local volume&lt;/label&gt;&lt;input id=&quot;localvolume&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;30&quot;&gt;&lt;span class=&quot;mono&quot; id=&quot;localval&quot;&gt;30%&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+&lt;div class=&quot;group&quot; style=&quot;display:none&quot;&gt;&lt;label for=&quot;format&quot;&gt;Features&lt;/label&gt;&lt;select id=&quot;format&quot;&gt;&lt;option value=&quot;eight&quot;&gt;8 mode features&lt;/option&gt;&lt;option value=&quot;two&quot;&gt;2 simple features&lt;/option&gt;&lt;/select&gt;&lt;label&gt;&lt;input id=&quot;pulse&quot; type=&quot;checkbox&quot;&gt; Pulse with motion&lt;/label&gt;&lt;/div&gt;&lt;div style=&quot;font:11px/1.35 var(--mono);color:var(--ink-soft)&quot;&gt;&lt;div id=&quot;hubstatus&quot; role=&quot;status&quot; style=&quot;display:none&quot;&gt;Connecting…&lt;/div&gt;&lt;div id=&quot;features&quot; style=&quot;display:none&quot;&gt;&lt;/div&gt;&lt;div&gt;Spatial motion stream: /wek/ionMotion&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;group&quot;&gt;&lt;button id=&quot;saveconfig&quot;&gt;Save motion&lt;/button&gt;&lt;button id=&quot;loadconfig&quot;&gt;Load motion&lt;/button&gt;&lt;input id=&quot;configfile&quot; type=&quot;file&quot; accept=&quot;.json,application/json&quot; hidden&gt;&lt;span class=&quot;mono&quot; id=&quot;configstatus&quot; role=&quot;status&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;p class=&quot;note&quot; id=&quot;caption&quot;&gt;&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;script&gt;class WekBus {constructor(){this.handlers={};top.buses??=[];top.buses.push(this)}on(a,f){(this.handlers[a]??=[]).push(f)}send(addr,args){for(const b of top.buses) if(b!==this) (b.handlers[addr]||[]).forEach(f=&gt;f(args,{from:&#x27;preview-input&#x27;}))}}window.WekBus=WekBus;window.WekInput=class{constructor(o){this.bus=new WekBus();this.names=o.names;this.status=null;}send(v){}control(){}};window.WekOutput=class{constructor(o){this.bus=o?.bus||new WekBus();this.status=null;}onOutputs(f){this.bus.on(&#x27;/wek/outputs&#x27;,f);}};&lt;/script&gt;&lt;script&gt;/* =============================================================================
+ *  Sway and Breathing
+ *
+ *  The normal modes of a chain of N ions in a harmonic trap. The equilibrium
+ *  is found by Newton&#x27;s method on the trap-plus-Coulomb energy; the modes are
+ *  the eigenvectors of its Hessian, and their frequencies, in units of the trap
+ *  frequency, the square roots of its eigenvalues (James, Appl. Phys. B 66,
+ *  181, 1998). The centre-of-mass mode is always 1 and the breathing mode
+ *  always sqrt(3), for any N. The additional transverse family is computed
+ *  from the Coulomb Hessian and radial/axial trap-frequency ratio. This is a
+ *  classical small-displacement normal-mode illustration, not a quantum
+ *  trajectory; audio is frequency-ratio-preserving sonification.
+ *
+ *  Plain canvas and WebAudio: no p5, no fonts, nothing fetched. Written for the
+ *  web, not ported from Processing. The window is a figure in a page of prose,
+ *  so it has its own Pause (WCAG 2.2.2), which also suspends the sound, and it
+ *  holds still under prefers-reduced-motion until asked to play.
+ * ========================================================================== */
+(() =&gt; {
+  &quot;use strict&quot;;
+
+  // ---------- physics: equilibrium and normal modes ----------
+  function equilibrium(N) {
+    let u = Array.from({ length: N }, (_, i) =&gt; (i - (N - 1) / 2) * 1.4);
+    for (let it = 0; it &lt; 200; it++) {
+      const g = u.map((ui, i) =&gt; { let f = ui; for (let j = 0; j &lt; N; j++) if (j !== i) { const d = ui - u[j]; f -= Math.sign(d) / (d * d); } return f; });
+      const dx = solve(hessian(u), g); let mx = 0;
+      for (let i = 0; i &lt; N; i++) { u[i] -= dx[i]; mx = Math.max(mx, Math.abs(dx[i])); }
+      if (mx &lt; 1e-13) break;
+    }
+    return u;
+  }
+  function solve(A, b) { // Gaussian elimination with partial pivoting
+    const n = b.length, M = A.map((r, i) =&gt; [...r, b[i]]);
+    for (let c = 0; c &lt; n; c++) {
+      let p = c; for (let r = c + 1; r &lt; n; r++) if (Math.abs(M[r][c]) &gt; Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let r = 0; r &lt; n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k &lt;= n; k++) M[r][k] -= f * M[c][k]; }
+    }
+    return M.map((r, i) =&gt; r[n] / r[i]);
+  }
+  function hessian(u) {
+    const N = u.length, A = Array.from({ length: N }, () =&gt; new Array(N).fill(0));
+    for (let i = 0; i &lt; N; i++) { let s = 1; for (let k = 0; k &lt; N; k++) if (k !== i) { const w = 2 / Math.pow(Math.abs(u[i] - u[k]), 3); s += w; A[i][k] = -w; } A[i][i] = s; }
+    return A;
+  }
+  function jacobi(A) { // symmetric eigen-decomposition by Jacobi rotations
+    const n = A.length, a = A.map(r =&gt; r.slice()), V = Array.from({ length: n }, (_, i) =&gt; Array.from({ length: n }, (_, j) =&gt; +(i === j)));
+    for (let sweep = 0; sweep &lt; 100; sweep++) {
+      let off = 0; for (let i = 0; i &lt; n; i++) for (let j = i + 1; j &lt; n; j++) off += a[i][j] * a[i][j];
+      if (off &lt; 1e-22) break;
+      for (let p = 0; p &lt; n; p++) for (let q = p + 1; q &lt; n; q++) {
+        if (Math.abs(a[p][q]) &lt; 1e-14) continue;
+        const th = 0.5 * Math.atan2(2 * a[p][q], a[q][q] - a[p][p]), c = Math.cos(th), s = Math.sin(th);
+        for (let k = 0; k &lt; n; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
+        for (let k = 0; k &lt; n; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
+        for (let k = 0; k &lt; n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+      }
+    }
+    const modes = a.map((_, i) =&gt; ({ w: Math.sqrt(Math.max(a[i][i], 0)), e: V.map(r =&gt; r[i]) }));
+    modes.sort((x, y) =&gt; x.w - y.w);
+    for (const m of modes) { const k = m.e.reduce((s, v, i) =&gt; s + v * i, 0) &gt;= 0 ? 1 : -1; m.e = m.e.map(v =&gt; v * k); if (m.e[m.e.length - 1] &lt; 0) m.e = m.e.map(v =&gt; -v); }
+    return modes;
+  }
+  // The axial and transverse Hessians share eigenvectors for identical ions.
+  // H_radial = alpha^2 I - (H_axial - I)/2, alpha = omega_r/omega_z.
+  const axialName = (k, n) =&gt; k === 0 ? &#x27;sway&#x27; : k === 1 ? &#x27;breathing&#x27; : k === 2 &amp;&amp; n === 3 ? &#x27;Egyptian&#x27; : `axial ${k+1}`;
+  const radialName = (k, n) =&gt; k === 0 ? &#x27;sideways sway&#x27; : k === 1 ? (n===2?&#x27;rocking / zigzag&#x27;:&#x27;rocking / tilt&#x27;) : k === n-1 ? &#x27;zigzag&#x27; : `sideways ${k+1}`;
+  const nameOf = m =&gt; m.axis === &#x27;axial&#x27; ? axialName(m.k,N) : radialName(m.k,N);
+  const TRAP_HZ = 110; // the trap frequency, as a tone: the sway plays A2
+  const NOTE = f =&gt; { const names = [&#x27;C&#x27;, &#x27;C♯&#x27;, &#x27;D&#x27;, &#x27;E♭&#x27;, &#x27;E&#x27;, &#x27;F&#x27;, &#x27;F♯&#x27;, &#x27;G&#x27;, &#x27;A♭&#x27;, &#x27;A&#x27;, &#x27;B♭&#x27;, &#x27;B&#x27;]; const n = Math.round(12 * Math.log2(f / 440)) + 57; return names[((n % 12) + 12) % 12] + Math.floor(n / 12); };
+  const nodesOf = m =&gt; m.e.filter(v =&gt; Math.abs(v) &lt; 1e-6).length;
+
+  // ---------- state ----------
+  let N = 5, u, modes, sel = 0, amp = 0.45, weights = null, leak = 0, ratio = 4, critical = 0, layer = false;
+  let t0 = performance.now(), paused = false, pauseAt = 0;
+  const envelope = tau =&gt; Math.exp(-leak * tau);
+  function excite() { t0 = performance.now(); if (paused) pauseAt = t0; ratePhase=0; }
+
+  const $ = id =&gt; document.getElementById(id);
+  function build(keep = false) {
+    const old = modes?.[sel];
+    u = equilibrium(N);
+    const axial = jacobi(hessian(u));
+    critical = Math.sqrt((axial[N-1].w ** 2 - 1)/2);
+    // Stay on the stable, straight-chain side of the zigzag transition.
+    $(&#x27;radial&#x27;).min = (Math.ceil((critical + 0.12)*100)/100).toFixed(2);
+    ratio = Math.max(+$(&#x27;radial&#x27;).min, ratio);
+    $(&#x27;radial&#x27;).value = ratio; $(&#x27;radval&#x27;).textContent = ratio.toFixed(2);
+    modes = [...axial.map((m,k)=&gt;({...m,k,axis:&#x27;axial&#x27;})),
+             ...axial.map((m,k)=&gt;({...m,k,axis:&#x27;radial&#x27;,w:Math.sqrt(ratio**2-(m.w**2-1)/2)}))];
+    sel = old ? (old.axis === &#x27;radial&#x27; ? N : 0) + Math.min(old.k,N-1) : 0;
+    if (!keep || weights?.length !== modes.length) weights = null;
+    for (const axis of [&#x27;axial&#x27;,&#x27;radial&#x27;]) {
+      const box = $(axis+&#x27;-modes&#x27;); box.querySelectorAll(&#x27;button&#x27;).forEach(b=&gt;b.remove());
+      modes.forEach((m,i)=&gt;{
+        if(m.axis!==axis) return;
+        const b=document.createElement(&#x27;button&#x27;); b.dataset.mode=i;
+        b.innerHTML=`${nameOf(m)}&lt;span class=&quot;w&quot;&gt;${m.w.toFixed(3)}&lt;/span&gt;`;
+        b.title=`${nameOf(m)}: ${m.w.toFixed(3)} times the axial trap frequency`;
+        b.onclick=()=&gt;{
+          if(layer){
+            if(!weights){weights=Array(modes.length).fill(0); weights[sel]=1;}
+            weights[i]=weights[i]?0:1;
+            if(!weights.some(Boolean)) weights[i]=1;
+          } else weights=null;
+          sel=i; excite(); refresh(); if(audio) retune();
+        }; box.appendChild(b);
+      });
+    }
+    excite(); refresh(); updatePair();
+  }
+  function refresh() {
+    document.querySelectorAll(&#x27;[data-mode]&#x27;).forEach(b=&gt;{const i=+b.dataset.mode;b.setAttribute(&#x27;aria-pressed&#x27;,String(weights?Math.abs(weights[i])&gt;1e-8:i===sel));});
+    const cap=$(&#x27;caption&#x27;),m=modes[sel],f=TRAP_HZ*m.w,tone=`${f.toFixed(0)} Hz, near ${NOTE(f)}`;
+    if(weights){
+      cap.innerHTML=`&lt;b&gt;Collective motion.&lt;/b&gt; ${modes.filter((_,k)=&gt;Math.abs(weights[k])&gt;1e-8).map(nameOf).join(&#x27; + &#x27;)}. These modes move together; their tones make a chord. Amplitudes are scaled to keep the picture readable.`;
+    } else {
+      let text;
+      if(m.axis===&#x27;axial&#x27;){
+        text=m.k===0?&#x27;The whole chain slides as one body. The gaps stay the same.&#x27;:m.k===1?&#x27;The chain stretches and squeezes about its centre.&#x27;:m.k===2&amp;&amp;N===3?&#x27;The two outer ions move together; the middle ion moves the other way, twice as far.&#x27;:&#x27;Different groups of ions move along the chain, in opposite directions.&#x27;;
+      } else {
+        text=m.k===0?&#x27;The whole chain sways sideways together.&#x27;:m.k===1?&#x27;The ends move in opposite sideways directions, like a small rocking or tilting motion.&#x27;:m.k===N-1?&#x27;Neighbours move in opposite sideways directions. Loosening the sideways trap makes this mode slower.&#x27;:&#x27;Groups of ions move sideways in a shared pattern.&#x27;;
+      }
+      if(N===2&amp;&amp;m.axis===&#x27;radial&#x27;&amp;&amp;m.k===1) text+=&#x27; This is also the two-ion zigzag pattern.&#x27;;
+      cap.innerHTML=`&lt;b&gt;${nameOf(m)}.&lt;/b&gt; ${text} Frequency ${m.w.toFixed(3)} × axial trap; scaled tone ${tone}.`;
+    }
+  }
+
+
+  const clip01 = x =&gt; Math.max(0, Math.min(1, Number(x)||0));
+  const featureNames=[&#x27;axial-sway&#x27;,&#x27;breathing&#x27;,&#x27;other-axial&#x27;,&#x27;sideways-sway&#x27;,&#x27;rocking&#x27;,&#x27;zigzag&#x27;,&#x27;other-sideways&#x27;,&#x27;mean-frequency&#x27;];
+  const shortNames=[&#x27;whole-chain&#x27;,&#x27;relative-motion&#x27;];
+  let wekIn=null, wekOut=null, modeFormat=&#x27;eight&#x27;, pulse=false, lastOutput=0, outputTarget=null, rate=1, ratePhase=0, rateLast=null;
+  const isOutput=document.body.dataset.role===&#x27;output&#x27;;
+  const fullModeName=m=&gt;nameOf(m);
+  function modeActivities(tau){
+    const group=Array(7).fill(0);let weighted=0,total=0;
+    const list=weights || modes.map((_,k)=&gt;+(k===sel));
+    const norm=Math.sqrt(list.reduce((s,x)=&gt;s+x*x,0))||1;
+    modes.forEach((m,k)=&gt;{
+      const a=Math.abs(list[k])/norm * amp * envelope(tau) * (pulse?Math.abs(Math.cos(m.w*tau)):1);
+      let g=m.axis===&#x27;axial&#x27;?(m.k===0?0:m.k===1?1:2):(m.k===0?3:m.k===1?4:m.k===N-1?5:6);
+      // For two ions the sideways rocking mode is also the zigzag mode. Use rocking only, avoiding double counting.
+      group[g]+=a*a; weighted+=a*a*m.w;total+=a*a;
+    });
+    return [...group.map(x=&gt;clip01(Math.sqrt(x))), total&gt;1e-12?clip01(weighted/total/6):0];
+  }
+  // Separate spatial stream: no new Wekinator learning features.
+  let lastSpatial=0;
+  function sendSpatial(tau,z,now){
+    if(!wekIn?.bus || now-lastSpatial&lt;33) return;
+    lastSpatial=now;
+    const scale=Math.max(...u.map(Math.abs),0.01)+0.6;
+    const list=weights || modes.map((_,k)=&gt;+(k===sel));
+    const norm=Math.sqrt(list.reduce((s,x)=&gt;s+x*x,0))||1;
+    const active=modes.map((m,k)=&gt;({m,a:list[k]/norm})).filter(v=&gt;Math.abs(v.a)&gt;1e-8);
+    // v1: N, paused, envelope, positions (x,y), number of modes, then frequency, weight, eigenvector.
+    const packet=[1,N,+paused,amp*envelope(tau),...z.flatMap(p=&gt;[p.x/scale,p.y/scale]),active.length];
+    active.forEach(({m,a})=&gt;packet.push(TRAP_HZ*m.w,a,...m.e));
+    wekIn.bus.send(&#x27;/wek/ionMotion&#x27;,packet);
+    if(now-lastConfigSend&gt;100){lastConfigSend=now;wekIn.bus.send(&#x27;/wek/ionConfig&#x27;,[JSON.stringify(getConfig())]);}
+  }
+  function transmit(tau){
+    if(!wekIn)return;
+    const f=modeActivities(tau);
+    const v=modeFormat===&#x27;two&#x27;?[clip01(Math.hypot(f[0],f[3])),clip01(Math.hypot(f[1],f[2],f[4],f[5],f[6]))]:f;
+    wekIn.send(v); $(&#x27;features&#x27;).textContent=v.map((x,i)=&gt;`${(modeFormat===&#x27;two&#x27;?shortNames:featureNames)[i]} ${x.toFixed(2)}`).join(&#x27; · &#x27;);
+    const s=wekIn.status; $(&#x27;hubstatus&#x27;).textContent=s?`Hub: ${s.state} · ${s.examples} examples`:&#x27;Hub: waiting (open the hub in this site)&#x27;;
+  }
+  function updatePair(){
+    if(!isOutput)return;
+    for(const id of [&#x27;modeA&#x27;,&#x27;modeB&#x27;]){
+      const el=$(id), old=el.value;el.replaceChildren();modes.forEach((m,i)=&gt;el.add(new Option(fullModeName(m),i)));
+      el.value=old!==&#x27;&#x27; &amp;&amp; +old&lt;modes.length?old:(id===&#x27;modeA&#x27;?&#x27;0&#x27;:&#x27;1&#x27;);
+    }
+  }
+  function applyOutput(now){
+    if(!isOutput)return;
+    if(rateLast===null)rateLast=now;
+    if(!paused)ratePhase+=Math.min(.1,Math.max(0,(now-rateLast)/1000))*2.2*rate;
+    rateLast=now;
+    if(!outputTarget)return;
+    const [mix,level,speed]=outputTarget;
+    const a=+$(&#x27;modeA&#x27;).value,b=+$(&#x27;modeB&#x27;).value;
+    weights=Array(modes.length).fill(0);weights[a]+=Math.cos(mix*Math.PI/2);weights[b]+=Math.sin(mix*Math.PI/2);
+    amp=level;rate=.25+1.75*speed;
+    $(&#x27;amp&#x27;).value=amp*100;
+    $(&#x27;features&#x27;).textContent=`blend ${mix.toFixed(2)} · size ${level.toFixed(2)} · speed ${rate.toFixed(2)}×`;
+    $(&#x27;hubstatus&#x27;).textContent=now-lastOutput&gt;1500?&#x27;Hub: no recent outputs; holding last pose&#x27;:&#x27;Hub: receiving /wek/outputs&#x27;;
+  }
+  function attachWek(){
+    if(!window.WekInput){$(&#x27;hubstatus&#x27;).textContent=&#x27;Message bus missing: copy wekinator-bus.js into this sketch folder or install in the repository.&#x27;;return;}
+    if(isOutput){
+      wekOut=new WekOutput({smoothing:0});
+      wekOut.onOutputs((v)=&gt;{if(v.length&lt;3||v.some(x=&gt;!Number.isFinite(x)))return;const specs=wekOut.status?.outputs;if(specs?.some((s,i)=&gt;i&lt;3&amp;&amp;s.type===&#x27;classification&#x27;))return;outputTarget=v.slice(0,3).map((x,i)=&gt;{const s=specs?.[i];return clip01(s?(x-s.min)/((s.max-s.min)||1):x);});lastOutput=performance.now();});
+      updatePair(); $(&#x27;modeA&#x27;).onchange=$(&#x27;modeB&#x27;).onchange=()=&gt;{ratePhase=0;};
+    }else{
+      wekIn=new WekInput({names:featureNames,rate:30});
+      wekIn.bus.on(&#x27;/wek/ionRestore&#x27;,(args)=&gt;{if(args[0] &amp;&amp; wekIn.bus.id &amp;&amp; args[0]!==wekIn.bus.id)return;try{restoreConfig(JSON.parse(args[1]));$(&#x27;configstatus&#x27;).textContent=&#x27;Motion restored&#x27;;}catch(e){$(&#x27;configstatus&#x27;).textContent=e.message;}});
+      $(&#x27;format&#x27;).onchange=e=&gt;{modeFormat=e.target.value;wekIn.names=modeFormat===&#x27;two&#x27;?shortNames:featureNames;wekIn.control(&#x27;setInputNames&#x27;,wekIn.names);};
+      $(&#x27;pulse&#x27;).onchange=e=&gt;{pulse=e.target.checked;};
+    }
+  }
+
+  // ---------- drawing ----------
+  const cv = $(&#x27;c&#x27;), ctx = cv.getContext(&#x27;2d&#x27;);
+  function fit() {
+    const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(cv.parentElement); else addEventListener(&#x27;resize&#x27;, fit);
+  fit();
+
+  function positions(tau) {
+    const env=envelope(tau), dx=Array(N).fill(0), dy=Array(N).fill(0);
+    const list=weights?modes.map((m,k)=&gt;({m,a:weights[k]})):[{m:modes[sel],a:1/Math.max(...modes[sel].e.map(Math.abs))}];
+    // Use a conservative display scale for superpositions; no ion crossings.
+    const bound=Math.max(1,...u.map((_,i)=&gt;list.reduce((v,{m,a})=&gt;v+Math.abs(a*m.e[i]),0)));
+    const spacing=Math.min(...u.slice(1).map((v,i)=&gt;v-u[i]));
+    const scale=env*amp*spacing*0.40/bound;
+    list.forEach(({m,a})=&gt;{const target=m.axis===&#x27;axial&#x27;?dx:dy;const q=scale*a*Math.cos(m.w*tau);m.e.forEach((v,i)=&gt;target[i]+=q*v);});
+    return u.map((ui,i)=&gt;({x:ui+dx[i],y:dy[i]}));
+  }
+  const INK = &#x27;#b6b2a8&#x27;, AMBER = &#x27;#E1903E&#x27;, PERI = &#x27;#6777B6&#x27;, ROSE = &#x27;#D17089&#x27;;
+  function draw(now) {
+    const W = cv.width, H = cv.height, s = W / 1600;
+    applyOutput(now);
+    const tau = isOutput ? ratePhase : Math.max(0, ((paused ? pauseAt : now) - t0) / 1000 * 2.2);
+    transmit(tau);
+    ctx.clearRect(0, 0, W, H);
+    const m0 = W * 0.04, span = (u[N - 1] - u[0]) + 2.6, sx = x =&gt; W / 2 + x / span * (W - 2 * m0), yChain = H * 0.40;
+    const fs = Math.max(9, Math.min(24 * s, H * 0.05));
+    ctx.font = `500 ${fs}px &quot;Segoe UI&quot;, system-ui, sans-serif`; ctx.textBaseline = &#x27;alphabetic&#x27;;
+    // the trap: a parabola
+    ctx.beginPath(); ctx.strokeStyle = &#x27;rgba(146,162,166,.35)&#x27;; ctx.lineWidth = Math.max(1, 2.5 * s);
+    for (let px = m0; px &lt;= W - m0; px += 4) { const x = (px - W / 2) / (W - 2 * m0) * span; const y = yChain + H * 0.09 - 0.5 * x * x * H * 0.066; px === m0 ? ctx.moveTo(px, y) : ctx.lineTo(px, y); }
+    ctx.stroke();
+    // the resting chain, as ticks
+    ctx.strokeStyle = &#x27;rgba(146,162,166,.3)&#x27;; ctx.lineWidth = Math.max(1, 1.5 * s);
+    u.forEach(ui =&gt; { ctx.beginPath(); ctx.moveTo(sx(ui), yChain - H * 0.07); ctx.lineTo(sx(ui), yChain + H * 0.07); ctx.stroke(); });
+    // the ions
+    const z = positions(tau); sendSpatial(tau,z,now); const R = Math.max(14, W * 0.03), r = Math.max(3, W * 0.0075);
+    z.forEach((zi, i) =&gt; {
+      const x = sx(zi.x), y = yChain - zi.y * Math.min((W-2*m0)/span, H*0.85);
+      const g = ctx.createRadialGradient(x, y, r * 0.3, x, y, R);
+      g.addColorStop(0, &#x27;rgba(226,228,255,.95)&#x27;); g.addColorStop(0.25, &#x27;rgba(103,119,182,.5)&#x27;); g.addColorStop(1, &#x27;rgba(103,119,182,0)&#x27;);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = &#x27;#f3f0fa&#x27;; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = &#x27;rgba(225,144,62,.6)&#x27;; ctx.lineWidth = Math.max(1.5, 3.5 * s); ctx.beginPath(); ctx.moveTo(sx(u[i]), yChain); ctx.lineTo(x, y); ctx.stroke();
+    });
+    // the mode shape, as bars
+    const yBase = H * 0.80, bh = H * 0.14, bw = Math.max(6, W * 0.015);
+    ctx.strokeStyle = &#x27;rgba(146,162,166,.3)&#x27;; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.beginPath(); ctx.moveTo(m0, yBase); ctx.lineTo(W - m0, yBase); ctx.stroke();
+    ctx.fillStyle = INK; ctx.textAlign = &#x27;left&#x27;;
+    ctx.fillText(weights ? &#x27;displacement now, per ion&#x27; : &#x27;mode shape: how far each ion moves&#x27;, m0, yBase - bh - fs * 0.8);
+    ctx.textAlign = &#x27;right&#x27;; ctx.fillText(weights ? &#x27;axial / sideways&#x27; : modes[sel].axis === &#x27;axial&#x27; ? &#x27;right →&#x27; : &#x27;up ↑&#x27;, W - m0, yBase - bh - fs * 0.8);
+    const shape = weights ? z.map((zi,i)=&gt;zi.x-u[i]) : modes[sel].e.slice();
+    const second = weights ? z.map(zi=&gt;zi.y) : null;
+    const nm = Math.max(...shape.map(Math.abs), ...(second||[]).map(Math.abs)) || 1;
+    shape.forEach((v, i) =&gt; {
+      const x = sx(u[i]), h = v / nm * bh;
+      if (!weights &amp;&amp; Math.abs(v) &lt; 1e-6) { ctx.fillStyle = ROSE; ctx.beginPath(); ctx.arc(x, yBase, bw * 0.6, 0, Math.PI * 2); ctx.fill(); ctx.textAlign = &#x27;center&#x27;; ctx.fillText(&#x27;node&#x27;, x, yBase + fs * 1.5); return; }
+      ctx.fillStyle = v &gt;= 0 ? AMBER : PERI; ctx.fillRect(x - bw / 2, Math.min(yBase, yBase - h), second?bw/2:bw, Math.abs(h));
+      if(second){const hy=second[i]/nm*bh;ctx.fillStyle=ROSE;ctx.fillRect(x,Math.min(yBase,yBase-hy),bw/2,Math.abs(hy));}
+    });
+    // the leak
+    const env = envelope(tau), energy = env * env;
+    ctx.textAlign = &#x27;right&#x27;; ctx.fillStyle = leak &gt; 0 ? AMBER : INK;
+    ctx.fillText(leak &gt; 0 ? `energy left ${(100 * energy).toFixed(energy &lt; 0.01 ? 1 : 0)}%` : &#x27;sealed: no energy leaves&#x27;, W - m0, fs * 1.6);
+    ctx.textAlign = &#x27;left&#x27;;
+    if (audio &amp;&amp; !paused) { const t = audio.currentTime; oscs.forEach(o =&gt; o.gn.gain.setTargetAtTime(Math.max(0.0001, o.base * env * amp), t, 0.04)); }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------- sound ----------
+  let audio = null, oscs = [], localMaster = null;
+  function retune() {
+    oscs.forEach(o =&gt; o.o.stop()); oscs = []; const t = audio.currentTime;
+    const list = (weights ? modes.map((m, k) =&gt; ({ f: TRAP_HZ * m.w, g: Math.abs(weights[k]) })) : [{ f: TRAP_HZ * modes[sel].w, g: 1 }]).filter(x=&gt;x.g&gt;1e-8);
+    const tot = list.reduce((s, x) =&gt; s + x.g, 0);
+    list.forEach(({ f, g }) =&gt; {
+      const o = audio.createOscillator(), gn = audio.createGain(); o.type = &#x27;sine&#x27;; o.frequency.value = f;
+      gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.22 * g / tot, t + 0.05);
+      o.connect(gn); gn.connect(localMaster); o.start(t); oscs.push({ o, gn, base: 0.22 * g / tot });
+    });
+  }
+  $(&#x27;hear&#x27;).onclick = e =&gt; {
+    try {
+      if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); localMaster=audio.createGain(); localMaster.gain.value=+$(&#x27;localvolume&#x27;).value/100; localMaster.connect(audio.destination); retune(); if (paused) audio.suspend(); e.currentTarget.setAttribute(&#x27;aria-pressed&#x27;, &#x27;true&#x27;); }
+      else { audio.close(); audio = null; localMaster=null; oscs = []; e.currentTarget.setAttribute(&#x27;aria-pressed&#x27;, &#x27;false&#x27;); }
+    } catch (err) { $(&#x27;caption&#x27;).textContent = &#x27;Sound could not start in this viewer.&#x27;; }
+  };
+
+  // ---------- controls ----------
+  $(&#x27;n&#x27;).oninput = e =&gt; { N = +e.target.value; $(&#x27;nval&#x27;).textContent = N; build(); if (audio) retune(); };
+  $(&#x27;amp&#x27;).oninput = e =&gt; { amp = e.target.value / 100; };
+  function pluck(axis){weights=modes.map(m=&gt;m.axis===axis?m.e[N-1]:0);excite();refresh();if(audio)retune();}
+  $(&#x27;pluck&#x27;).onclick=()=&gt;pluck(&#x27;axial&#x27;); $(&#x27;pluckside&#x27;).onclick=()=&gt;pluck(&#x27;radial&#x27;);
+  $(&#x27;layer&#x27;).onclick=()=&gt;{layer=!layer;$(&#x27;layer&#x27;).setAttribute(&#x27;aria-pressed&#x27;,String(layer));if(!layer){weights=null;excite();refresh();if(audio)retune();}};
+  $(&#x27;radial&#x27;).oninput=e=&gt;{ratio=+e.target.value;build(true);if(audio)retune();};
+  $(&#x27;strike&#x27;).onclick = () =&gt; { excite(); if (audio) retune(); };
+  $(&#x27;leak&#x27;).oninput = e =&gt; { const v = e.target.value / 100; leak = v * v * 1.6; $(&#x27;leakval&#x27;).textContent = leak === 0 ? &#x27;sealed&#x27; : leak &lt; 0.2 ? &#x27;slow&#x27; : leak &lt; 0.8 ? &#x27;steady&#x27; : &#x27;fast&#x27;; excite(); };
+  function setPaused(p) {
+    paused = p;
+    if (paused) pauseAt = performance.now(); else t0 += performance.now() - pauseAt;
+    const b = $(&#x27;pause&#x27;); b.setAttribute(&#x27;aria-pressed&#x27;, String(paused)); b.textContent = paused ? &#x27;Play&#x27; : &#x27;Pause&#x27;;
+    if (audio) (paused ? audio.suspend() : audio.resume());
+  }
+  $(&#x27;pause&#x27;).onclick = () =&gt; setPaused(!paused);
+  // Held still until asked, if the reader&#x27;s system asks for reduced motion.
+  if (matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches) setPaused(true);
+
+
+  // Portable, versioned configuration. Audio never starts automatically on load.
+  let lastConfigSend=0;
+  function getConfig(){return {format:&#x27;ion-motion-config/1&#x27;,ions:N,trapRatio:ratio,amplitude:amp,leakSlider:+$(&#x27;leak&#x27;).value,selected:{axis:modes[sel].axis,k:modes[sel].k},weights:weights?weights.slice():null,layer,paused,localVolume:+$(&#x27;localvolume&#x27;).value,featureFormat:modeFormat,pulse,modeA:isOutput?+$(&#x27;modeA&#x27;).value:null,modeB:isOutput?+$(&#x27;modeB&#x27;).value:null,outputTarget:outputTarget?outputTarget.slice():null};}
+  function restoreConfig(data){
+    const c=data?.ion || data;
+    if(c?.format!==&#x27;ion-motion-config/1&#x27;)throw Error(&#x27;Choose a saved ion motion or scene configuration.&#x27;);
+    const finite=(v,l,h)=&gt;typeof v===&#x27;number&#x27;&amp;&amp;Number.isFinite(v)&amp;&amp;v&gt;=l&amp;&amp;v&lt;=h;
+    if(!Number.isInteger(c.ions)||!finite(c.ions,2,7)||!finite(c.trapRatio,1,6)||!finite(c.amplitude,0,1)||!finite(c.leakSlider,0,100)||!finite(c.localVolume,0,100)||![&#x27;axial&#x27;,&#x27;radial&#x27;].includes(c.selected?.axis)||!Number.isInteger(c.selected.k)||!finite(c.selected.k,0,c.ions-1)||typeof c.layer!==&#x27;boolean&#x27;||typeof c.paused!==&#x27;boolean&#x27;||typeof c.pulse!==&#x27;boolean&#x27;||![&#x27;eight&#x27;,&#x27;two&#x27;].includes(c.featureFormat)||!(c.weights===null||Array.isArray(c.weights)&amp;&amp;c.weights.length===2*c.ions&amp;&amp;c.weights.every(x=&gt;finite(x,-1,1))&amp;&amp;c.weights.some(x=&gt;Math.abs(x)&gt;1e-8)))throw Error(&#x27;Invalid motion settings.&#x27;);
+    N=c.ions;ratio=c.trapRatio;amp=c.amplitude;layer=c.layer; $(&#x27;n&#x27;).value=N;$(&#x27;nval&#x27;).textContent=N; $(&#x27;amp&#x27;).value=amp*100;$(&#x27;layer&#x27;).setAttribute(&#x27;aria-pressed&#x27;,String(layer));build();
+    sel=(c.selected.axis===&#x27;radial&#x27;?N:0)+c.selected.k;weights=c.weights?c.weights.slice():null;
+    $(&#x27;leak&#x27;).value=c.leakSlider;$(&#x27;leak&#x27;).oninput({target:$(&#x27;leak&#x27;)});$(&#x27;localvolume&#x27;).value=c.localVolume;setLocalVolume();
+    if(!isOutput){$(&#x27;format&#x27;).value=c.featureFormat;$(&#x27;format&#x27;).onchange({target:$(&#x27;format&#x27;)});$(&#x27;pulse&#x27;).checked=c.pulse;$(&#x27;pulse&#x27;).onchange({target:$(&#x27;pulse&#x27;)});}
+    else {for(const id of [&#x27;modeA&#x27;,&#x27;modeB&#x27;])if(Number.isInteger(c[id])&amp;&amp;finite(c[id],0,2*N-1))$(id).value=c[id];outputTarget=Array.isArray(c.outputTarget)&amp;&amp;c.outputTarget.length===3&amp;&amp;c.outputTarget.every(x=&gt;finite(x,0,1))?c.outputTarget.slice():null;}
+    if(paused!==c.paused)setPaused(c.paused);excite();refresh();if(audio)retune();
+  }
+  function setLocalVolume(){const v=+$(&#x27;localvolume&#x27;).value;$(&#x27;localval&#x27;).textContent=v+&#x27;%&#x27;;if(localMaster)localMaster.gain.setTargetAtTime(v/100,audio.currentTime,.04);}
+  $(&#x27;localvolume&#x27;).oninput=setLocalVolume;
+  $(&#x27;saveconfig&#x27;).onclick=()=&gt;{const a=document.createElement(&#x27;a&#x27;);const url=URL.createObjectURL(new Blob([JSON.stringify(getConfig(),null,2)],{type:&#x27;application/json&#x27;}));a.href=url;a.download=&#x27;ion-motion.json&#x27;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(url),1000);$(&#x27;configstatus&#x27;).textContent=&#x27;Motion saved&#x27;;};
+  $(&#x27;loadconfig&#x27;).onclick=()=&gt;$(&#x27;configfile&#x27;).click();
+  $(&#x27;configfile&#x27;).onchange=async()=&gt;{try{const f=$(&#x27;configfile&#x27;).files[0];if(!f)return;if(f.size&gt;1000000)throw Error(&#x27;File is too large&#x27;);restoreConfig(JSON.parse(await f.text()));$(&#x27;configstatus&#x27;).textContent=&#x27;Motion restored&#x27;;}catch(e){$(&#x27;configstatus&#x27;).textContent=e.message;}finally{$(&#x27;configfile&#x27;).value=&#x27;&#x27;;}};
+
+  build(); attachWek(); requestAnimationFrame(draw);
+})();
+
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe><iframe title="Spatial sound" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;&lt;title&gt;Ion modes · spatial sound&lt;/title&gt;
+&lt;style&gt;
+:root{color-scheme:dark;--amber:#e1903e;--peri:#a5b3e8;--dim:#b6b2a8}*{box-sizing:border-box}html,body{margin:0;background:#000;color:#f3f0fa;font:13px/1.45 system-ui,sans-serif}main{padding:10px;display:grid;gap:8px}h1{font:500 19px Georgia,serif;margin:0}p{margin:0;color:var(--dim)}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button,select{background:#16161a;color:inherit;border:1px solid #67636b;border-radius:4px;padding:5px 8px;font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid var(--amber)}input[type=range]{width:90px;accent-color:var(--amber)}canvas{width:100%;height:clamp(170px,35vh,360px);display:block;border:1px solid #30303a;border-radius:6px;touch-action:none}label{display:inline-flex;align-items:center;gap:4px}textarea{width:100%;min-height:180px;background:#111;color:#e8e9ee;border:1px solid #555;padding:8px;font:12px/1.5 monospace;resize:vertical}#status,#map,#console{font:11px/1.4 monospace;color:var(--dim);overflow-wrap:anywhere}#console{max-height:70px;overflow:auto;white-space:pre-wrap}summary{cursor:pointer}small{color:var(--dim)}.live{color:#9fe0c6}#meter{width:100px;height:7px;background:#222;display:inline-block}#meter b{display:block;background:#9fe0c6;width:0;height:100%}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;
+&lt;h1&gt;Collective motion · spatial sound&lt;/h1&gt;&lt;p&gt;Listen from inside the sphere. Headphones recommended. This offline preview plays calculated tones. ChucK is available in the website version.&lt;/p&gt;
+&lt;canvas id=&quot;sphere&quot; aria-label=&quot;Three-dimensional sound source positions around a listener at the center&quot;&gt;&lt;/canvas&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;start&quot;&gt;Start audio&lt;/button&gt;&lt;button id=&quot;stop&quot; disabled&gt;Stop audio&lt;/button&gt;&lt;label&gt;Sound &lt;select id=&quot;engine&quot;&gt;&lt;option value=&quot;physics&quot;&gt;Mode tones · all ions&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;span id=&quot;meter&quot;&gt;&lt;b&gt;&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;label&gt;Master volume &lt;input type=&quot;range&quot; id=&quot;volume&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;28&quot;&gt;&lt;/label&gt;&lt;label&gt;Spread &lt;input type=&quot;range&quot; id=&quot;spread&quot; min=&quot;20&quot; max=&quot;170&quot; value=&quot;100&quot;&gt;&lt;/label&gt;&lt;label&gt;Turn &lt;input type=&quot;range&quot; id=&quot;turn&quot; min=&quot;-180&quot; max=&quot;180&quot; value=&quot;0&quot;&gt;&lt;/label&gt;&lt;label&gt;Height &lt;input type=&quot;range&quot; id=&quot;height&quot; min=&quot;-45&quot; max=&quot;45&quot; value=&quot;0&quot;&gt;&lt;/label&gt;&lt;label&gt;&lt;input id=&quot;orbit&quot; type=&quot;checkbox&quot;&gt; Orbit&lt;/label&gt;&lt;/div&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;label&gt;Voice A &lt;select id=&quot;a&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Voice B &lt;select id=&quot;b&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;button id=&quot;snapshot&quot; disabled&gt;Save configuration&lt;/button&gt;&lt;button id=&quot;loadscene&quot;&gt;Load configuration&lt;/button&gt;&lt;input id=&quot;scenefile&quot; type=&quot;file&quot; accept=&quot;.json,application/json&quot; hidden&gt;&lt;span id=&quot;savestatus&quot; role=&quot;status&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;details open&gt;&lt;summary&gt;Local sound volumes&lt;/summary&gt;&lt;div id=&quot;ionvolumes&quot; class=&quot;row&quot;&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;label&gt;Voice A volume &lt;input id=&quot;volA&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;100&quot;&gt;&lt;span id=&quot;valA&quot;&gt;100%&lt;/span&gt;&lt;/label&gt;&lt;label&gt;Voice B volume &lt;input id=&quot;volB&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;100&quot;&gt;&lt;span id=&quot;valB&quot;&gt;100%&lt;/span&gt;&lt;/label&gt;&lt;/div&gt;&lt;small&gt;Ion volumes affect calculated tones; voice volumes affect ChucK. These do not change the motion.&lt;/small&gt;&lt;/details&gt;
+&lt;div id=&quot;status&quot; role=&quot;status&quot;&gt;Waiting for ion motion…&lt;/div&gt;&lt;div id=&quot;map&quot; style=&quot;display:none&quot;&gt;Wekinator outputs: waiting&lt;/div&gt;
+&lt;details id=&quot;codebox&quot; style=&quot;display:none&quot;&gt;&lt;summary&gt;ChucK composition · edit the two sound voices&lt;/summary&gt;&lt;p&gt;Send separate mono voices to dac.chan(0) and dac.chan(1); the sphere places them. wek0, wek1 and wek2 are learned controls.&lt;/p&gt;&lt;textarea id=&quot;code&quot; spellcheck=&quot;false&quot;&gt;&lt;/textarea&gt;&lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;run&quot; disabled&gt;Run code&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;console&quot;&gt;&lt;/div&gt;&lt;/details&gt;
+&lt;small&gt;Classical normal-mode illustration; sound is mapped, not recorded from a trap. The sphere is an artistic placement of the chain. This is binaural stereo, not a dome speaker-array decoder.&lt;/small&gt;
+&lt;/main&gt;&lt;script&gt;class WekBus {constructor(){this.handlers={};top.buses??=[];top.buses.push(this)}on(a,f){(this.handlers[a]??=[]).push(f)}send(addr,args){for(const b of top.buses) if(b!==this) (b.handlers[addr]||[]).forEach(f=&gt;f(args,{from:&#x27;preview-input&#x27;}))}}window.WekBus=WekBus;window.WekInput=class{constructor(o){this.bus=new WekBus();this.names=o.names;this.status=null;}send(v){}control(){}};window.WekOutput=class{constructor(o){this.bus=o?.bus||new WekBus();this.status=null;}onOutputs(f){this.bus.on(&#x27;/wek/outputs&#x27;,f);}};&lt;/script&gt;&lt;script&gt;// /wek/ionMotion is a separate, numeric side-channel. It never trains the hub.
+const $=id=&gt;document.getElementById(id), clamp=(v,l=0,h=1)=&gt;Math.min(h,Math.max(l,v)), radians=x=&gt;x*Math.PI/180;
+const bus=window.WekBus?new WekBus():null;
+const out=bus?new WekOutput({bus,smoothing:0}):null;
+const cv=$(&#x27;sphere&#x27;), g=cv.getContext(&#x27;2d&#x27;);
+let packet=null, lastMotion=0,lastLearn=-Infinity, learned=[0,0,0], ctx=null, master=null, analyser=null, physics=[], panners=[], chuck=null, shred=null, chuckSplit=null, running=false, busy=false, activeEngine=null, orbitAngle=0, lastFrame=performance.now(), soundKey=&#x27;&#x27;;
+let sourcePeer=null, ionConfig=null, configPeer=null, ionVolumes=Array(7).fill(100), localGains=[];
+const CHUCK_DIR=new URL(&#x27;https://example.invalid/&#x27;);
+const preset=`// Two mono voices. The browser positions each voice in 3D.
+global float wek0; global float wek1; global float wek2;
+SinOsc a =&gt; Gain ga =&gt; dac.chan(0);
+TriOsc b =&gt; Gain gb =&gt; dac.chan(1);
+0.0 =&gt; ga.gain =&gt; gb.gain;
+0.0 =&gt; float level;
+110.0 =&gt; float pitch;
+while (true) {
+    pitch + 0.06 * (110.0 * Math.pow(2.0, 3.0 * wek0) - pitch) =&gt; pitch;
+    pitch =&gt; a.freq;
+    pitch * (1.0 + 0.75 * wek1) =&gt; b.freq;
+    level + 0.04 * (0.25 * wek2 - level) =&gt; level;
+    level * (1.0 - 0.45 * wek1) =&gt; ga.gain;
+    level * (0.15 + 0.85 * wek1) =&gt; gb.gain;
+    10::ms =&gt; now;
+}`;
+$(&#x27;code&#x27;).value=preset;
+function parse(v){
+ if(!Array.isArray(v)||v.length&lt;10||v.some(x=&gt;typeof x!==&#x27;number&#x27;||!Number.isFinite(x))||v[0]!==1)return null;
+ const n=v[1];if(!Number.isInteger(n)||n&lt;2||n&gt;7)return null;
+ const k=4+2*n,m=v[k];if(!Number.isInteger(m)||m&lt;1||m&gt;2*n||v.length!==k+1+m*(n+2))return null;
+ const modes=[];for(let i=0;i&lt;m;i++){let j=k+1+i*(n+2);if(v[j]&lt;=0||v[j]&gt;2000)return null;modes.push({hz:v[j],weight:clamp(v[j+1],-1,1),shape:v.slice(j+2,j+2+n).map(x=&gt;clamp(x,-1,1))});}
+ return {n,paused:!!v[2],level:clamp(v[3]),xy:Array.from({length:n},(_,i)=&gt;[clamp(v[4+2*i],-1.2,1.2),clamp(v[5+2*i],-1.2,1.2)]),modes};
+}
+function makeVolumes(n){$(&#x27;ionvolumes&#x27;).replaceChildren();for(let i=0;i&lt;n;i++){const lab=document.createElement(&#x27;label&#x27;), el=document.createElement(&#x27;input&#x27;),val=document.createElement(&#x27;span&#x27;);lab.textContent=&#x27;Ion &#x27;+(i+1)+&#x27; &#x27;;el.type=&#x27;range&#x27;;el.min=0;el.max=100;el.value=ionVolumes[i];el.id=&#x27;ionvol&#x27;+i;el.setAttribute(&#x27;aria-label&#x27;,&#x27;Ion &#x27;+(i+1)+&#x27; volume&#x27;);val.textContent=el.value+&#x27;%&#x27;;el.oninput=()=&gt;{ionVolumes[i]=+el.value;val.textContent=el.value+&#x27;%&#x27;;};lab.append(el,val);$(&#x27;ionvolumes&#x27;).append(lab);}}
+function selectors(n){makeVolumes(n);for(const id of [&#x27;a&#x27;,&#x27;b&#x27;]){const el=$(id),old=el.value;el.replaceChildren();for(let i=0;i&lt;n;i++)el.add(new Option(&#x27;Ion &#x27;+(i+1),i));el.value=id===&#x27;b&#x27;?(+old&lt;n&amp;&amp;old!==&#x27;&#x27;?old:String(n-1)):(old!==&#x27;&#x27;&amp;&amp;+old&lt;n?old:&#x27;0&#x27;);}}
+if(bus)bus.on(&#x27;/wek/ionMotion&#x27;,(v,m)=&gt;{const p=parse(v);if(!p)return;const now=performance.now();if(sourcePeer&amp;&amp;m?.from&amp;&amp;sourcePeer!==m.from&amp;&amp;now-lastMotion&lt;2000)return;sourcePeer=m?.from||null;if(!packet||p.n!==packet.n)selectors(p.n);packet=p;lastMotion=now;});
+if(bus)bus.on(&#x27;/wek/ionConfig&#x27;,(v,m)=&gt;{try{const c=JSON.parse(v[0]);if(c.format!==&#x27;ion-motion-config/1&#x27;||(sourcePeer&amp;&amp;m?.from&amp;&amp;sourcePeer!==m.from))return;ionConfig=c;configPeer=m?.from||null;$(&#x27;snapshot&#x27;).disabled=false;}catch{}});
+if(out)out.onOutputs((v)=&gt;{if(v.length&lt;3||v.slice(0,3).some(x=&gt;!Number.isFinite(x)))return;const specs=out.status?.outputs;if(specs?.slice(0,3).some(s=&gt;s.type===&#x27;classification&#x27;))return;learned=v.slice(0,3).map((x,i)=&gt;{const s=specs?.[i];return clamp(s?(x-s.min)/((s.max-s.min)||1):x);});lastLearn=performance.now();});
+function sources(){if(!packet)return [];const spread=radians(+$(&#x27;spread&#x27;).value),turn=radians(+$(&#x27;turn&#x27;).value)+orbitAngle,tilt=radians(+$(&#x27;height&#x27;).value);return packet.xy.map(([x,y])=&gt;{const a=turn+x*spread,e=clamp(tilt+y*1.6,-Math.PI/2+.03,Math.PI/2-.03),r=2;return [r*Math.cos(e)*Math.sin(a),r*Math.sin(e),-r*Math.cos(e)*Math.cos(a)];});}
+function panner(){const p=ctx.createPanner();p.panningModel=&#x27;HRTF&#x27;;p.distanceModel=&#x27;inverse&#x27;;p.rolloffFactor=0;return p;}
+function place(p,xyz){const t=ctx.currentTime;[&#x27;positionX&#x27;,&#x27;positionY&#x27;,&#x27;positionZ&#x27;].forEach((key,i)=&gt;p[key].setTargetAtTime(xyz[i],t,.045));}
+function disposePhysics(){for(const v of physics){try{v.osc.stop();v.osc.disconnect();v.gains.forEach(q=&gt;q.disconnect());}catch{}}physics=[];soundKey=&#x27;&#x27;;}
+function resetPanners(n){panners.forEach(p=&gt;p.disconnect());localGains.forEach(q=&gt;q.disconnect());localGains=[];panners=Array.from({length:n},()=&gt;{const p=panner(),q=ctx.createGain();q.gain.value=0;p.connect(q);q.connect(master);localGains.push(q);return p;});}
+function syncPhysics(){if(!packet)return;const key=JSON.stringify([packet.n,packet.modes.map(m=&gt;[m.hz,m.shape])]);if(key===soundKey)return;disposePhysics();resetPanners(packet.n);soundKey=key;
+ for(const m of packet.modes){const osc=ctx.createOscillator();osc.frequency.value=m.hz;const gains=panners.map(p=&gt;{const q=ctx.createGain();q.gain.value=0;osc.connect(q);q.connect(p);return q;});osc.start();physics.push({osc,gains});}}
+function fresh(now){return !!packet &amp;&amp; now-lastMotion&lt;1200&amp;&amp;!packet.paused;}
+function updateSound(now,xyz){if(!running||!ctx||!master)return;const live=fresh(now);const t=ctx.currentTime;master.gain.setTargetAtTime((live?1:0)*+$(&#x27;volume&#x27;).value/100*.65,t,.05);
+ if(activeEngine===&#x27;physics&#x27;&amp;&amp;packet){syncPhysics();panners.forEach((p,i)=&gt;{place(p,xyz[i]);localGains[i].gain.setTargetAtTime(ionVolumes[i]/100,t,.04);});const norm=packet.modes.reduce((s,m)=&gt;s+Math.abs(m.weight)*m.shape.reduce((a,x)=&gt;a+Math.abs(x),0),0)||1;physics.forEach((v,k)=&gt;v.gains.forEach((q,i)=&gt;q.gain.setTargetAtTime(live?packet.level*packet.modes[k].weight*packet.modes[k].shape[i]/norm:0,t,.045)));}
+ if(activeEngine===&#x27;chuck&#x27;&amp;&amp;chuck&amp;&amp;shred!=null){localGains.forEach((q,i)=&gt;q.gain.setTargetAtTime(+$(i?&#x27;volB&#x27;:&#x27;volA&#x27;).value/100,t,.04));if(xyz.length){place(panners[0],xyz[+$(&#x27;a&#x27;).value]||xyz[0]);place(panners[1],xyz[+$(&#x27;b&#x27;).value]||xyz.at(-1));} if(now-lastPush&gt;40){const v=now-lastLearn&lt;1500?learned:[learned[0],learned[1],0];for(let i=0;i&lt;3;i++)if(declared.has(&#x27;wek&#x27;+i))chuck.setFloat(&#x27;wek&#x27;+i,v[i]);lastPush=now;}}
+ if(analyser){const a=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(a);$(&#x27;meter&#x27;).firstElementChild.style.width=Math.min(100,Math.max(...a.map(v=&gt;Math.abs(v-128)))*100/128)+&#x27;%&#x27;;}}
+let lastPush=0,declared=new Set();
+function log(s){$(&#x27;console&#x27;).textContent=($(&#x27;console&#x27;).textContent+s+&#x27;\n&#x27;).split(&#x27;\n&#x27;).slice(-14).join(&#x27;\n&#x27;);}
+async function runCode(){if(!chuck)return;$(&#x27;run&#x27;).disabled=true;try{if(shred!=null){await chuck.removeShred(shred);shred=null;}const code=$(&#x27;code&#x27;).value;declared=new Set([...code.matchAll(/global\s+float\s+(wek[012])\s*;/g)].map(m=&gt;m[1]));shred=await chuck.runCode(code);log(&#x27;ChucK composition running. Train and run the hub to hear it.&#x27;);}catch(e){log(&#x27;ChucK: &#x27;+e);}finally{$(&#x27;run&#x27;).disabled=false;}}
+async function start(){if(busy||running)return;busy=true;$(&#x27;start&#x27;).disabled=true;try{ctx=new AudioContext();await ctx.resume();master=ctx.createGain();master.gain.value=0;const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=12;analyser=ctx.createAnalyser();analyser.fftSize=256;master.connect(limiter);limiter.connect(analyser);analyser.connect(ctx.destination);activeEngine=$(&#x27;engine&#x27;).value;
+ if(activeEngine===&#x27;chuck&#x27;){$(&#x27;codebox&#x27;).open=true;log(&#x27;Loading existing WebChucK engine…&#x27;);const {Chuck}=await import(new URL(&#x27;webchuck-client.js&#x27;,CHUCK_DIR).href);chuck=await Chuck.init([],ctx,2,CHUCK_DIR.href);chuck.chuckPrint=log;chuckSplit=ctx.createChannelSplitter(2);chuck.connect(chuckSplit);resetPanners(2);chuckSplit.connect(panners[0],0);chuckSplit.connect(panners[1],1);await runCode();}
+ running=true;$(&#x27;stop&#x27;).disabled=false;$(&#x27;engine&#x27;).disabled=true;}
+ catch(e){log(String(e));$(&#x27;codebox&#x27;).open=true;await stop();$(&#x27;status&#x27;).textContent=&#x27;Audio failed: &#x27;+e;}
+ finally{busy=false;$(&#x27;start&#x27;).disabled=running;}}
+async function stop(){running=false;if(ctx&amp;&amp;master)master.gain.value=0;disposePhysics();panners.forEach(p=&gt;p.disconnect());panners=[];localGains.forEach(q=&gt;q.disconnect());localGains=[];if(chuck){try{chuck.disconnect();chuck.clearChuckInstance();}catch{}chuck=null;shred=null;}if(ctx){await ctx.close().catch(()=&gt;{});ctx=null;}master=null;analyser=null;activeEngine=null;$(&#x27;start&#x27;).disabled=false;$(&#x27;stop&#x27;).disabled=true;$(&#x27;engine&#x27;).disabled=false;$(&#x27;run&#x27;).disabled=true;$(&#x27;meter&#x27;).firstElementChild.style.width=&#x27;0&#x27;;}
+$(&#x27;start&#x27;).onclick=start;$(&#x27;stop&#x27;).onclick=stop;$(&#x27;run&#x27;).onclick=runCode;
+$(&#x27;engine&#x27;).onchange=()=&gt;{$(&#x27;codebox&#x27;).open=$(&#x27;engine&#x27;).value===&#x27;chuck&#x27;;};
+function draw(now){const dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;if($(&#x27;orbit&#x27;).checked)orbitAngle=(orbitAngle+dt*.24)%(2*Math.PI);const rect=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),W=Math.round(rect.width*d),H=Math.round(rect.height*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}g.clearRect(0,0,W,H);const R=Math.min(W,H)*.39,cx=W/2,cy=H/2;g.strokeStyle=&#x27;#41414d&#x27;;g.lineWidth=d;g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);g.stroke();for(const f of [.28,.65]){g.beginPath();g.ellipse(cx,cy,R,R*f,0,0,2*Math.PI);g.stroke();g.beginPath();g.ellipse(cx,cy,R*f,R,0,0,2*Math.PI);g.stroke();}const xyz=sources();const view=xyz.map(([x,y,z],i)=&gt;({x:cx+x/2*R,y:cy-(y*.85+z*.35)/2*R,z,i}));view.sort((a,b)=&gt;a.z-b.z);g.fillStyle=&#x27;#b6b2a8&#x27;;g.font=`${11*d}px system-ui`;g.textAlign=&#x27;center&#x27;;g.fillText(&#x27;listener&#x27;,cx,cy+15*d);g.beginPath();g.arc(cx,cy,3*d,0,Math.PI*2);g.fill();for(const p of view){const a=+$(&#x27;a&#x27;).value,b=+$(&#x27;b&#x27;).value;g.strokeStyle=&#x27;#33394f&#x27;;g.beginPath();g.moveTo(cx,cy);g.lineTo(p.x,p.y);g.stroke();g.fillStyle=$(&#x27;engine&#x27;).value===&#x27;chuck&#x27;?(p.i===a?&#x27;#e1903e&#x27;:p.i===b?&#x27;#d17089&#x27;:&#x27;#6777b6&#x27;):&#x27;#a5b3e8&#x27;;g.globalAlpha=p.z&gt;0?.65:1;g.beginPath();g.arc(p.x,p.y,7*d,0,Math.PI*2);g.fill();g.globalAlpha=1;g.fillStyle=&#x27;#fff&#x27;;g.fillText(String(p.i+1),p.x,p.y-11*d);}const receiving=packet&amp;&amp;now-lastMotion&lt;1200;$(&#x27;status&#x27;).textContent=receiving?`${packet.n} moving sources · ${packet.paused?&#x27;paused&#x27;:packet.modes.length+&#x27; active modes&#x27;} · ${running?&#x27;audio on&#x27;:&#x27;audio off&#x27;}`:(bus?&#x27;Waiting for /wek/ionMotion (select ion-modes input)&#x27;:&#x27;Wekinator bus missing&#x27;);$(&#x27;map&#x27;).textContent=now-lastLearn&lt;1500?&#x27;Wekinator: &#x27;+learned.map((v,i)=&gt;&#x27;wek&#x27;+i+&#x27; &#x27;+v.toFixed(2)).join(&#x27; · &#x27;):&#x27;Wekinator: waiting for 3 continuous outputs; calculated tones work without training.&#x27;;updateSound(now,xyz);requestAnimationFrame(draw);}
+function voiceLabels(){for(const k of [&#x27;A&#x27;,&#x27;B&#x27;])$(&#x27;val&#x27;+k).textContent=$(&#x27;vol&#x27;+k).value+&#x27;%&#x27;;}
+$(&#x27;volA&#x27;).oninput=$(&#x27;volB&#x27;).oninput=voiceLabels;
+$(&#x27;snapshot&#x27;).onclick=()=&gt;{if(!packet||!ionConfig||packet.n!==ionConfig.ions){$(&#x27;savestatus&#x27;).textContent=&#x27;Waiting for motion settings&#x27;;return;}const data={format:&#x27;ion-spatial-scene/2&#x27;,coordinateSystem:&#x27;right-handed, Y up, listener at origin, forward -Z; units illustrative&#x27;,ion:ionConfig,positions:sources(),motion:packet,placement:{spread:+$(&#x27;spread&#x27;).value,turn:+$(&#x27;turn&#x27;).value,height:+$(&#x27;height&#x27;).value,orbit:$(&#x27;orbit&#x27;).checked,orbitAngle},voiceIons:[+$(&#x27;a&#x27;).value,+$(&#x27;b&#x27;).value],sound:{engine:$(&#x27;engine&#x27;).value,master:+$(&#x27;volume&#x27;).value,ions:ionVolumes.slice(),voices:[+$(&#x27;volA&#x27;).value,+$(&#x27;volB&#x27;).value]},learned,composition:$(&#x27;code&#x27;).value};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:&#x27;application/json&#x27;}));const a=document.createElement(&#x27;a&#x27;);a.href=url;a.download=&#x27;ion-spatial-scene.json&#x27;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(url),1000);$(&#x27;savestatus&#x27;).textContent=&#x27;Configuration saved&#x27;;};
+$(&#x27;loadscene&#x27;).onclick=()=&gt;$(&#x27;scenefile&#x27;).click();
+$(&#x27;scenefile&#x27;).onchange=async()=&gt;{try{const f=$(&#x27;scenefile&#x27;).files[0];if(!f)return;if(f.size&gt;1000000)throw Error(&#x27;File is too large&#x27;);const c=JSON.parse(await f.text()),p=c.placement,s=c.sound;
+ const num=(x,a,b)=&gt;typeof x===&#x27;number&#x27;&amp;&amp;Number.isFinite(x)&amp;&amp;x&gt;=a&amp;&amp;x&lt;=b;
+ if(c.format!==&#x27;ion-spatial-scene/2&#x27;||c.ion?.format!==&#x27;ion-motion-config/1&#x27;||!Number.isInteger(c.ion.ions)||!num(c.ion.ions,2,7)||!p||!num(p.spread,20,170)||!num(p.turn,-180,180)||!num(p.height,-45,45)||typeof p.orbit!==&#x27;boolean&#x27;||!num(p.orbitAngle,0,2*Math.PI)||!s||![&#x27;physics&#x27;,&#x27;chuck&#x27;].includes(s.engine)||!num(s.master,0,100)||!Array.isArray(s.ions)||s.ions.length!==7||!s.ions.every(x=&gt;num(x,0,100))||!Array.isArray(s.voices)||s.voices.length!==2||!s.voices.every(x=&gt;num(x,0,100))||!Array.isArray(c.voiceIons)||c.voiceIons.length!==2||!c.voiceIons.every(x=&gt;Number.isInteger(x)&amp;&amp;num(x,0,c.ion.ions-1))||typeof c.composition!==&#x27;string&#x27;)throw Error(&#x27;Choose a valid saved spatial configuration.&#x27;);
+ if(!ionConfig||!packet||performance.now()-lastMotion&gt;1200)throw Error(&#x27;Open the ion modes input before loading a scene.&#x27;);
+ if(busy)throw Error(&#x27;Wait for audio to finish starting before loading.&#x27;);if(running)await stop();
+ for(const k of [&#x27;spread&#x27;,&#x27;turn&#x27;,&#x27;height&#x27;])$(k).value=p[k];$(&#x27;orbit&#x27;).checked=p.orbit;orbitAngle=p.orbitAngle; $(&#x27;engine&#x27;).value=s.engine===&#x27;chuck&#x27;?&#x27;physics&#x27;:s.engine;$(&#x27;engine&#x27;).onchange();$(&#x27;volume&#x27;).value=s.master;ionVolumes=s.ions.slice();selectors(c.ion.ions);$(&#x27;a&#x27;).value=c.voiceIons[0];$(&#x27;b&#x27;).value=c.voiceIons[1];$(&#x27;volA&#x27;).value=s.voices[0];$(&#x27;volB&#x27;).value=s.voices[1];voiceLabels();$(&#x27;code&#x27;).value=c.composition;
+ bus.send(&#x27;/wek/ionRestore&#x27;,[configPeer||&#x27;&#x27;,JSON.stringify(c.ion)]);$(&#x27;savestatus&#x27;).textContent=&#x27;Loaded settings. Audio is off; start when ready.&#x27;;
+ }catch(e){$(&#x27;savestatus&#x27;).textContent=e.message;}finally{$(&#x27;scenefile&#x27;).value=&#x27;&#x27;;}};
+selectors(5);requestAnimationFrame(draw);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></main></body></html>

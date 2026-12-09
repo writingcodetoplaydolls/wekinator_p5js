@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sway and Breathing — Collective Ion Motion</title>
+  <style>
+    /* The thesis palette (MaximalistMethodology/PALETTE.md) and the thesis
+       type: Georgia for the sentence, the system sans for the controls, a
+       monospace for the numbers. No fonts are fetched. */
+    :root {
+      --bg: #000; --ink: #fff; --ink-soft: #b6b2a8; --ink-faint: #837f76;
+      --rule: rgba(255, 255, 255, .26);
+      --periwinkle: #6777B6; --amber: #E1903E; --rose: #D17089; --greyblue: #92A2A6;
+      --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+      --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: Consolas, "SF Mono", ui-monospace, monospace;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+    #swaybreathing-sketch {
+      position: fixed; inset: 0;
+      display: grid; grid-template-rows: minmax(125px, 1fr) auto auto; overflow: auto; gap: .45rem;
+      padding: .5rem .75rem .65rem; font: 14px/1.4 var(--sans);
+    }
+    .stage { position: relative; min-height: 0; }
+    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .controls { display: flex; flex-wrap: wrap; gap: .3rem .9rem; align-items: center; }
+    .modes-row { flex-basis: 100%; }
+    .group { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+    .group > .lab { color: var(--ink-faint); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+    button {
+      font: inherit; font-size: 13px; color: var(--ink); background: transparent; cursor: pointer;
+      border: 1px solid var(--rule); border-radius: 3px; padding: .12rem .5rem; white-space: nowrap;
+    }
+    button:hover { border-color: var(--ink); }
+    button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    button[aria-pressed="true"] { background: var(--amber); color: #1a1200; border-color: var(--amber); }
+    button .w { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); margin-left: .4em; }
+    button[aria-pressed="true"] .w { color: #4a3000; }
+    input[type=range] { accent-color: var(--amber); width: 100px; margin: 0; }
+    .mono { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); min-width: 3.2em; }
+    .note { margin: 0; font: italic 14px/1.4 var(--serif); color: var(--ink-soft); max-width: 80ch; }
+    .note b { font-style: normal; font-weight: 600; color: var(--ink); }
+    @media (max-height: 340px) { .note { display: none; } }
+    @media (max-width: 420px) { .note { font-size: 13px; } input[type=range] { width: 80px; } }
+  </style>
+</head>
+<body>
+  <div id="swaybreathing-sketch">
+    <div class="stage"><canvas id="c" width="1600" height="600" aria-label="a chain of trapped ions vibrating in axial and transverse normal modes"></canvas></div>
+    <div class="controls">
+      <div class="group modes-row" id="axial-modes"><span class="lab">along the chain</span></div>
+      <div class="group modes-row" id="radial-modes"><span class="lab">sideways</span></div>
+      <div class="group"><button id="layer" aria-pressed="false">Layer modes</button></div>
+      <div class="group"><label class="lab" for="n">ions</label><input id="n" type="range" min="2" max="7" value="5"><span class="mono" id="nval">5</span></div>
+      <div class="group"><label class="lab" for="radial">sideways trap strength</label><input id="radial" type="range" min="1.2" max="6" step="0.01" value="4"><span class="mono" id="radval">4.00</span></div>
+      <div class="group"><label class="lab" for="amp">amplitude</label><input id="amp" type="range" min="0" max="100" value="45"></div>
+      <div class="group"><label class="lab" for="leak">leak</label><input id="leak" type="range" min="0" max="100" value="0"><span class="mono" id="leakval">sealed</span></div>
+      <div class="group">
+        <button id="pluck">Pluck along</button>
+        <button id="pluckside">Pluck sideways</button>
+        <button id="strike">Strike again</button>
+        <button id="hear" aria-pressed="false">Hear it</button>
+        <button id="pause" aria-pressed="false">Pause</button>
+      </div>
+    </div>
+    <p class="note" id="caption"></p>
+  </div>
+  <script>
+/* =============================================================================
+ *  Sway and Breathing
+ *
+ *  The normal modes of a chain of N ions in a harmonic trap. The equilibrium
+ *  is found by Newton's method on the trap-plus-Coulomb energy; the modes are
+ *  the eigenvectors of its Hessian, and their frequencies, in units of the trap
+ *  frequency, the square roots of its eigenvalues (James, Appl. Phys. B 66,
+ *  181, 1998). The centre-of-mass mode is always 1 and the breathing mode
+ *  always sqrt(3), for any N. The additional transverse family is computed
+ *  from the Coulomb Hessian and radial/axial trap-frequency ratio. This is a
+ *  classical small-displacement normal-mode illustration, not a quantum
+ *  trajectory; audio is frequency-ratio-preserving sonification.
+ *
+ *  Plain canvas and WebAudio: no p5, no fonts, nothing fetched. Written for the
+ *  web, not ported from Processing. The window is a figure in a page of prose,
+ *  so it has its own Pause (WCAG 2.2.2), which also suspends the sound, and it
+ *  holds still under prefers-reduced-motion until asked to play.
+ * ========================================================================== */
+(() => {
+  "use strict";
+
+  // ---------- physics: equilibrium and normal modes ----------
+  function equilibrium(N) {
+    let u = Array.from({ length: N }, (_, i) => (i - (N - 1) / 2) * 1.4);
+    for (let it = 0; it < 200; it++) {
+      const g = u.map((ui, i) => { let f = ui; for (let j = 0; j < N; j++) if (j !== i) { const d = ui - u[j]; f -= Math.sign(d) / (d * d); } return f; });
+      const dx = solve(hessian(u), g); let mx = 0;
+      for (let i = 0; i < N; i++) { u[i] -= dx[i]; mx = Math.max(mx, Math.abs(dx[i])); }
+      if (mx < 1e-13) break;
+    }
+    return u;
+  }
+  function solve(A, b) { // Gaussian elimination with partial pivoting
+    const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+    }
+    return M.map((r, i) => r[n] / r[i]);
+  }
+  function hessian(u) {
+    const N = u.length, A = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (let i = 0; i < N; i++) { let s = 1; for (let k = 0; k < N; k++) if (k !== i) { const w = 2 / Math.pow(Math.abs(u[i] - u[k]), 3); s += w; A[i][k] = -w; } A[i][i] = s; }
+    return A;
+  }
+  function jacobi(A) { // symmetric eigen-decomposition by Jacobi rotations
+    const n = A.length, a = A.map(r => r.slice()), V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j)));
+    for (let sweep = 0; sweep < 100; sweep++) {
+      let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += a[i][j] * a[i][j];
+      if (off < 1e-22) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (Math.abs(a[p][q]) < 1e-14) continue;
+        const th = 0.5 * Math.atan2(2 * a[p][q], a[q][q] - a[p][p]), c = Math.cos(th), s = Math.sin(th);
+        for (let k = 0; k < n; k++) { const akp = a[k][p], akq = a[k][q]; a[k][p] = c * akp - s * akq; a[k][q] = s * akp + c * akq; }
+        for (let k = 0; k < n; k++) { const apk = a[p][k], aqk = a[q][k]; a[p][k] = c * apk - s * aqk; a[q][k] = s * apk + c * aqk; }
+        for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+      }
+    }
+    const modes = a.map((_, i) => ({ w: Math.sqrt(Math.max(a[i][i], 0)), e: V.map(r => r[i]) }));
+    modes.sort((x, y) => x.w - y.w);
+    for (const m of modes) { const k = m.e.reduce((s, v, i) => s + v * i, 0) >= 0 ? 1 : -1; m.e = m.e.map(v => v * k); if (m.e[m.e.length - 1] < 0) m.e = m.e.map(v => -v); }
+    return modes;
+  }
+  // The axial and transverse Hessians share eigenvectors for identical ions.
+  // H_radial = alpha^2 I - (H_axial - I)/2, alpha = omega_r/omega_z.
+  const axialName = (k, n) => k === 0 ? 'sway' : k === 1 ? 'breathing' : k === 2 && n === 3 ? 'Egyptian' : `axial ${k+1}`;
+  const radialName = (k, n) => k === 0 ? 'sideways sway' : k === 1 ? (n===2?'rocking / zigzag':'rocking / tilt') : k === n-1 ? 'zigzag' : `sideways ${k+1}`;
+  const nameOf = m => m.axis === 'axial' ? axialName(m.k,N) : radialName(m.k,N);
+  const TRAP_HZ = 110; // the trap frequency, as a tone: the sway plays A2
+  const NOTE = f => { const names = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']; const n = Math.round(12 * Math.log2(f / 440)) + 57; return names[((n % 12) + 12) % 12] + Math.floor(n / 12); };
+  const nodesOf = m => m.e.filter(v => Math.abs(v) < 1e-6).length;
+
+  // ---------- state ----------
+  let N = 5, u, modes, sel = 0, amp = 0.45, weights = null, leak = 0, ratio = 4, critical = 0, layer = false;
+  let t0 = performance.now(), paused = false, pauseAt = 0;
+  const envelope = tau => Math.exp(-leak * tau);
+  function excite() { t0 = performance.now(); if (paused) pauseAt = t0; }
+
+  const $ = id => document.getElementById(id);
+  function build(keep = false) {
+    const old = modes?.[sel];
+    u = equilibrium(N);
+    const axial = jacobi(hessian(u));
+    critical = Math.sqrt((axial[N-1].w ** 2 - 1)/2);
+    // Stay on the stable, straight-chain side of the zigzag transition.
+    $('radial').min = (Math.ceil((critical + 0.12)*100)/100).toFixed(2);
+    ratio = Math.max(+$('radial').min, ratio);
+    $('radial').value = ratio; $('radval').textContent = ratio.toFixed(2);
+    modes = [...axial.map((m,k)=>({...m,k,axis:'axial'})),
+             ...axial.map((m,k)=>({...m,k,axis:'radial',w:Math.sqrt(ratio**2-(m.w**2-1)/2)}))];
+    sel = old ? (old.axis === 'radial' ? N : 0) + Math.min(old.k,N-1) : 0;
+    if (!keep || weights?.length !== modes.length) weights = null;
+    for (const axis of ['axial','radial']) {
+      const box = $(axis+'-modes'); box.querySelectorAll('button').forEach(b=>b.remove());
+      modes.forEach((m,i)=>{
+        if(m.axis!==axis) return;
+        const b=document.createElement('button'); b.dataset.mode=i;
+        b.innerHTML=`${nameOf(m)}<span class="w">${m.w.toFixed(3)}</span>`;
+        b.title=`${nameOf(m)}: ${m.w.toFixed(3)} times the axial trap frequency`;
+        b.onclick=()=>{
+          if(layer){
+            if(!weights){weights=Array(modes.length).fill(0); weights[sel]=1;}
+            weights[i]=weights[i]?0:1;
+            if(!weights.some(Boolean)) weights[i]=1;
+          } else weights=null;
+          sel=i; excite(); refresh(); if(audio) retune();
+        }; box.appendChild(b);
+      });
+    }
+    excite(); refresh();
+  }
+  function refresh() {
+    document.querySelectorAll('[data-mode]').forEach(b=>{const i=+b.dataset.mode;b.setAttribute('aria-pressed',String(weights?Math.abs(weights[i])>1e-8:i===sel));});
+    const cap=$('caption'),m=modes[sel],f=TRAP_HZ*m.w,tone=`${f.toFixed(0)} Hz, near ${NOTE(f)}`;
+    if(weights){
+      cap.innerHTML=`<b>Collective motion.</b> ${modes.filter((_,k)=>Math.abs(weights[k])>1e-8).map(nameOf).join(' + ')}. These modes move together; their tones make a chord. Amplitudes are scaled to keep the picture readable.`;
+    } else {
+      let text;
+      if(m.axis==='axial'){
+        text=m.k===0?'The whole chain slides as one body. The gaps stay the same.':m.k===1?'The chain stretches and squeezes about its centre.':m.k===2&&N===3?'The two outer ions move together; the middle ion moves the other way, twice as far.':'Different groups of ions move along the chain, in opposite directions.';
+      } else {
+        text=m.k===0?'The whole chain sways sideways together.':m.k===1?'The ends move in opposite sideways directions, like a small rocking or tilting motion.':m.k===N-1?'Neighbours move in opposite sideways directions. Loosening the sideways trap makes this mode slower.':'Groups of ions move sideways in a shared pattern.';
+      }
+      if(N===2&&m.axis==='radial'&&m.k===1) text+=' This is also the two-ion zigzag pattern.';
+      cap.innerHTML=`<b>${nameOf(m)}.</b> ${text} Frequency ${m.w.toFixed(3)} × axial trap; scaled tone ${tone}.`;
+    }
+  }
+
+  // ---------- drawing ----------
+  const cv = $('c'), ctx = cv.getContext('2d');
+  function fit() {
+    const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  }
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(cv.parentElement); else addEventListener('resize', fit);
+  fit();
+
+  function positions(tau) {
+    const env=envelope(tau), dx=Array(N).fill(0), dy=Array(N).fill(0);
+    const list=weights?modes.map((m,k)=>({m,a:weights[k]})):[{m:modes[sel],a:1/Math.max(...modes[sel].e.map(Math.abs))}];
+    // Use a conservative display scale for superpositions; no ion crossings.
+    const bound=Math.max(1,...u.map((_,i)=>list.reduce((v,{m,a})=>v+Math.abs(a*m.e[i]),0)));
+    const spacing=Math.min(...u.slice(1).map((v,i)=>v-u[i]));
+    const scale=env*amp*spacing*0.40/bound;
+    list.forEach(({m,a})=>{const target=m.axis==='axial'?dx:dy;const q=scale*a*Math.cos(m.w*tau);m.e.forEach((v,i)=>target[i]+=q*v);});
+    return u.map((ui,i)=>({x:ui+dx[i],y:dy[i]}));
+  }
+  const INK = '#b6b2a8', AMBER = '#E1903E', PERI = '#6777B6', ROSE = '#D17089';
+  function draw(now) {
+    const W = cv.width, H = cv.height, s = W / 1600;
+    const tau = Math.max(0, ((paused ? pauseAt : now) - t0) / 1000 * 2.2);
+    ctx.clearRect(0, 0, W, H);
+    const m0 = W * 0.04, span = (u[N - 1] - u[0]) + 2.6, sx = x => W / 2 + x / span * (W - 2 * m0), yChain = H * 0.40;
+    const fs = Math.max(9, Math.min(24 * s, H * 0.05));
+    ctx.font = `500 ${fs}px "Segoe UI", system-ui, sans-serif`; ctx.textBaseline = 'alphabetic';
+    // the trap: a parabola
+    ctx.beginPath(); ctx.strokeStyle = 'rgba(146,162,166,.35)'; ctx.lineWidth = Math.max(1, 2.5 * s);
+    for (let px = m0; px <= W - m0; px += 4) { const x = (px - W / 2) / (W - 2 * m0) * span; const y = yChain + H * 0.09 - 0.5 * x * x * H * 0.066; px === m0 ? ctx.moveTo(px, y) : ctx.lineTo(px, y); }
+    ctx.stroke();
+    // the resting chain, as ticks
+    ctx.strokeStyle = 'rgba(146,162,166,.3)'; ctx.lineWidth = Math.max(1, 1.5 * s);
+    u.forEach(ui => { ctx.beginPath(); ctx.moveTo(sx(ui), yChain - H * 0.07); ctx.lineTo(sx(ui), yChain + H * 0.07); ctx.stroke(); });
+    // the ions
+    const z = positions(tau), R = Math.max(14, W * 0.03), r = Math.max(3, W * 0.0075);
+    z.forEach((zi, i) => {
+      const x = sx(zi.x), y = yChain - zi.y * Math.min((W-2*m0)/span, H*0.85);
+      const g = ctx.createRadialGradient(x, y, r * 0.3, x, y, R);
+      g.addColorStop(0, 'rgba(226,228,255,.95)'); g.addColorStop(0.25, 'rgba(103,119,182,.5)'); g.addColorStop(1, 'rgba(103,119,182,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f3f0fa'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(225,144,62,.6)'; ctx.lineWidth = Math.max(1.5, 3.5 * s); ctx.beginPath(); ctx.moveTo(sx(u[i]), yChain); ctx.lineTo(x, y); ctx.stroke();
+    });
+    // the mode shape, as bars
+    const yBase = H * 0.80, bh = H * 0.14, bw = Math.max(6, W * 0.015);
+    ctx.strokeStyle = 'rgba(146,162,166,.3)'; ctx.lineWidth = Math.max(1, 1.5 * s); ctx.beginPath(); ctx.moveTo(m0, yBase); ctx.lineTo(W - m0, yBase); ctx.stroke();
+    ctx.fillStyle = INK; ctx.textAlign = 'left';
+    ctx.fillText(weights ? 'displacement now, per ion' : 'mode shape: how far each ion moves', m0, yBase - bh - fs * 0.8);
+    ctx.textAlign = 'right'; ctx.fillText(weights ? 'axial / sideways' : modes[sel].axis === 'axial' ? 'right →' : 'up ↑', W - m0, yBase - bh - fs * 0.8);
+    const shape = weights ? z.map((zi,i)=>zi.x-u[i]) : modes[sel].e.slice();
+    const second = weights ? z.map(zi=>zi.y) : null;
+    const nm = Math.max(...shape.map(Math.abs), ...(second||[]).map(Math.abs)) || 1;
+    shape.forEach((v, i) => {
+      const x = sx(u[i]), h = v / nm * bh;
+      if (!weights && Math.abs(v) < 1e-6) { ctx.fillStyle = ROSE; ctx.beginPath(); ctx.arc(x, yBase, bw * 0.6, 0, Math.PI * 2); ctx.fill(); ctx.textAlign = 'center'; ctx.fillText('node', x, yBase + fs * 1.5); return; }
+      ctx.fillStyle = v >= 0 ? AMBER : PERI; ctx.fillRect(x - bw / 2, Math.min(yBase, yBase - h), second?bw/2:bw, Math.abs(h));
+      if(second){const hy=second[i]/nm*bh;ctx.fillStyle=ROSE;ctx.fillRect(x,Math.min(yBase,yBase-hy),bw/2,Math.abs(hy));}
+    });
+    // the leak
+    const env = envelope(tau), energy = env * env;
+    ctx.textAlign = 'right'; ctx.fillStyle = leak > 0 ? AMBER : INK;
+    ctx.fillText(leak > 0 ? `energy left ${(100 * energy).toFixed(energy < 0.01 ? 1 : 0)}%` : 'sealed: no energy leaves', W - m0, fs * 1.6);
+    ctx.textAlign = 'left';
+    if (audio && !paused) { const t = audio.currentTime; oscs.forEach(o => o.gn.gain.setTargetAtTime(Math.max(0.0001, o.base * env * amp), t, 0.04)); }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------- sound ----------
+  let audio = null, oscs = [];
+  function retune() {
+    oscs.forEach(o => o.o.stop()); oscs = []; const t = audio.currentTime;
+    const list = (weights ? modes.map((m, k) => ({ f: TRAP_HZ * m.w, g: Math.abs(weights[k]) })) : [{ f: TRAP_HZ * modes[sel].w, g: 1 }]).filter(x=>x.g>1e-8);
+    const tot = list.reduce((s, x) => s + x.g, 0);
+    list.forEach(({ f, g }) => {
+      const o = audio.createOscillator(), gn = audio.createGain(); o.type = 'sine'; o.frequency.value = f;
+      gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.22 * g / tot, t + 0.05);
+      o.connect(gn); gn.connect(audio.destination); o.start(t); oscs.push({ o, gn, base: 0.22 * g / tot });
+    });
+  }
+  $('hear').onclick = e => {
+    try {
+      if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); retune(); if (paused) audio.suspend(); e.currentTarget.setAttribute('aria-pressed', 'true'); }
+      else { audio.close(); audio = null; oscs = []; e.currentTarget.setAttribute('aria-pressed', 'false'); }
+    } catch (err) { $('caption').textContent = 'Sound could not start in this viewer.'; }
+  };
+
+  // ---------- controls ----------
+  $('n').oninput = e => { N = +e.target.value; $('nval').textContent = N; build(); if (audio) retune(); };
+  $('amp').oninput = e => { amp = e.target.value / 100; };
+  function pluck(axis){weights=modes.map(m=>m.axis===axis?m.e[N-1]:0);excite();refresh();if(audio)retune();}
+  $('pluck').onclick=()=>pluck('axial'); $('pluckside').onclick=()=>pluck('radial');
+  $('layer').onclick=()=>{layer=!layer;$('layer').setAttribute('aria-pressed',String(layer));if(!layer){weights=null;excite();refresh();if(audio)retune();}};
+  $('radial').oninput=e=>{ratio=+e.target.value;build(true);if(audio)retune();};
+  $('strike').onclick = () => { excite(); if (audio) retune(); };
+  $('leak').oninput = e => { const v = e.target.value / 100; leak = v * v * 1.6; $('leakval').textContent = leak === 0 ? 'sealed' : leak < 0.2 ? 'slow' : leak < 0.8 ? 'steady' : 'fast'; excite(); };
+  function setPaused(p) {
+    paused = p;
+    if (paused) pauseAt = performance.now(); else t0 += performance.now() - pauseAt;
+    const b = $('pause'); b.setAttribute('aria-pressed', String(paused)); b.textContent = paused ? 'Play' : 'Pause';
+    if (audio) (paused ? audio.suspend() : audio.resume());
+  }
+  $('pause').onclick = () => setPaused(!paused);
+  // Held still until asked, if the reader's system asks for reduced motion.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+
+  build(); requestAnimationFrame(draw);
+})();
+
+</script>
+</body>
+</html>
