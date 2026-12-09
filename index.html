@@ -60,6 +60,7 @@
     <a class="btn" href="wekinator-p5/sketches/hub/index.html" target="_blank" rel="noopener">Open the hub in a tab</a>
     <a class="btn" href="https://github.com/writingcodetoplaydolls/wekinator_p5js#readme" target="_blank" rel="noopener">Read the guide</a>
     <a class="btn" href="https://github.com/writingcodetoplaydolls/wekinator_p5js" target="_blank" rel="noopener">Source on GitHub</a>
+    <a class="btn" href="versions.html">Versions</a>
   </div>
 </section>
 <header id="demo">
@@ -120,6 +121,9 @@
     gestures: { src: 'wekinator-p5/sketches/inputs/gestures/index.html', desc: 'Gesture pad for the DTW hub: press 1–4 to choose which gesture you are teaching, 0 to recognise, then draw.' },
     spectrum: { src: 'wekinator-p5/sketches/inputs/spectrum/index.html', desc: '4 features from audio: loudness, spectral centroid, flux, pitch. Microphone where allowed, else a built-in test signal. The window selector is the time–frequency uncertainty relation, Δt·Δf = 1.' },
     midi:     { src: 'wekinator-p5/sketches/inputs/midi/index.html',     desc: '7 features from MIDI: note, velocity, pitch bend and four CCs. A real controller via Web MIDI where the browser allows it; the on-screen keyboard and sliders always work.' },
+    'contact-mic': { src: 'wekinator-p5/sketches/inputs/contact-mic/index.html', desc: '4 features from a piezo / contact microphone: loudness, onset sharpness and more. A tap, scrape or knock becomes control.' },
+    gamepad:  { src: 'wekinator-p5/sketches/inputs/gamepad/index.html',  desc: '10 features from a game controller: both sticks, the two triggers and A/B/X/Y, via the Gamepad API.' },
+    serial:   { src: 'wekinator-p5/sketches/inputs/serial/index.html',   desc: 'Sensors on a microcontroller over Web Serial: comma-separated numbers, each channel auto-scaled to 0-1 (Arduino etc.).' },
   };
   const OUTPUTS = {
     'ion-spatial': { src: 'wekinator-p5/sketches/outputs/ion-spatial/index.html', desc: 'Moving sound sources in a sphere: calculated tones or two learned ChucK voices.' },
@@ -191,6 +195,9 @@
     <div class="card"><b>Gesture pad</b><span>draw gestures for the DTW hub</span><a href="wekinator-p5/sketches/inputs/gestures/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
     <div class="card"><b>Audio spectrum</b><span>loudness, centroid, flux, pitch from the microphone</span><a href="wekinator-p5/sketches/inputs/spectrum/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
     <div class="card"><b>MIDI in</b><span>note, velocity, bend and 4 CCs from a controller</span><a href="wekinator-p5/sketches/inputs/midi/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Contact mic</b><span>piezo / contact mic: loudness and onsets, 4 features</span><a href="wekinator-p5/sketches/inputs/contact-mic/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Gamepad</b><span>sticks, triggers and buttons from a game controller</span><a href="wekinator-p5/sketches/inputs/gamepad/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Serial sensors</b><span>numbers from a microcontroller over Web Serial</span><a href="wekinator-p5/sketches/inputs/serial/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
   </div>
   <h2>Output sketches</h2>
   <div class="cards">

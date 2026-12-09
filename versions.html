@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wekinator for p5.js — versions</title>
+<style>
+  :root{--bg:#14161b;--panel:#1d1f24;--line:#3a3e49;--fg:#e8e9ee;--dim:#9a9fae;--acc:#5ec4ff}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:900px;margin:auto;padding:40px 20px}
+  h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+  p.lead{color:var(--dim);margin:0 0 24px;max-width:72ch}
+  .cards{display:grid;grid-template-columns:1fr;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:5px}
+  .card .tag{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+  .card b{font-size:17px}
+  .card span{color:var(--dim)}
+  .card a.open{color:var(--acc);text-decoration:none;font-weight:600;margin-top:4px}
+  .card a.open:hover{text-decoration:underline}
+  .card.current{border-color:var(--acc)}
+  a.back{color:var(--dim);text-decoration:none;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Wekinator for p5.js &mdash; versions</h1>
+  <p class="lead">Snapshots of the landing page as it grew, newest first, so you can compare them and decide what to keep or lose. Each link opens the page as it was at that point; they all share the current sketch library, so earlier pages simply list fewer sketches.</p>
+  <div class="cards">
+    <div class="card current"><span class="tag">Version 5 &middot; current (live)</span><b>+ Sensor inputs</b><span>Everything in v4 plus three sensor input sketches &mdash; contact mic, gamepad and serial. This is the live site.</span><a class="open" href="index.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+    <div class="card"><span class="tag">Version 4</span><b>Decluttered</b><span>The ion-trap simulations moved below the Wekinator demo; the busy top section removed.</span><a class="open" href="v4-decluttered.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+    <div class="card"><span class="tag">Version 3</span><b>+ Ion-trap section (busy)</b><span>A full ion-trap section at the top of the page, above the demo &mdash; the &ldquo;too complicated&rdquo; layout.</span><a class="open" href="v3-ion-trap-section.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+    <div class="card"><span class="tag">Version 2</span><b>+ Ion sketches</b><span>The ion-modes and ion-spatial sketches added to the menus and gallery; no dedicated section yet.</span><a class="open" href="v2-ion-sketches.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+    <div class="card"><span class="tag">Version 1</span><b>Original Wekinator</b><span>Before any ion work: mouse, knobs, gestures, audio spectrum and MIDI inputs with the original outputs.</span><a class="open" href="v1-original.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+  </div>
+  <p style="margin-top:24px"><a class="back" href="index.html">&larr; Back to the live site</a></p>
+</div>
+</body>
+</html>

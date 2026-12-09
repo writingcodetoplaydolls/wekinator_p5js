@@ -64,6 +64,104 @@ while (true) {
     else if (wekClass == 2) { Std.mtof(50 + Math.random2(0, 12)) => m.freq; 1 => m.noteOn; }
     else                    { 22 => s.which; 1 => s.noteOn; }
 }`,
+  'theremin · distance sensor (wek0 pitch · wek1 volume · wek2 vibrato)': `// A theremin: one hand's distance is pitch, the other's is volume. Pairs with the serial-sensor
+// input (ultrasonic or time-of-flight distance) or the gamepad sticks. Pitch slews, so steps in the sensor glide.
+global float wek0; global float wek1; global float wek2;
+SinOsc s => Gain g => NRev r => dac; SinOsc vib => blackhole;
+0.1 => r.mix; 0.0 => g.gain; 5.5 => vib.freq;
+220.0 => float f;
+while (true) {
+    110.0 * Math.pow(2.0, wek0 * 4.0) => float target;          // 110 Hz .. 1760 Hz
+    f + (target - f) * 0.08 => f;                                 // portamento
+    f * (1.0 + 0.01 * wek2 * vib.last()) => s.freq;
+    g.gain() + (0.4 * wek1 * wek1 - g.gain()) * 0.1 => g.gain;  // volume slews too, no clicks
+    2::ms => now;
+}`,
+  'blown pipe · pressure sensor (wek0 breath · wek1 pitch · wek2 noise)': `// A physical model of a clarinet (STK). Below a little pressure the reed does not speak, press harder and it
+// overblows: a pressure sensor (FSR) or a trigger on the gamepad is the breath, another output the fingering.
+global float wek0; global float wek1; global float wek2;
+Clarinet c => NRev r => dac; 0.08 => r.mix; 0.7 => c.gain;
+0 => int blowing;
+[0, 2, 3, 5, 7, 9, 10, 12] @=> int scale[];
+while (true) {
+    scale[(wek1 * 7.99) $ int] + 60 => int note;
+    Std.mtof(note) => c.freq;
+    0.1 + 0.6 * wek2 => c.noiseGain;
+    if (wek0 > 0.08 && !blowing) { 1 => blowing; c.startBlowing(0.3 + 0.7 * wek0); }
+    if (wek0 <= 0.08 && blowing)  { 0 => blowing; c.stopBlowing(0.5); }
+    if (blowing) 0.3 + 0.7 * wek0 => c.pressure;
+    5::ms => now;
+}`,
+  'struck surface · contact mic (wek1 onset → strike · wek0 level → force · wek2 brightness → stick · wekClass bar)': `// Every tap on the contact mic strikes a modal bar (STK ModalBar). How hard you hit sets the force, how bright
+// the tap sounds sets the stick hardness; a classifier output (which object did you hit?) picks the instrument.
+// A DTW gesture strikes it too. Use the hub with outputs named level / onset / brightness in that order.
+global float wek0; global float wek1; global float wek2; global int wekClass; global Event wekGesture;
+ModalBar m => NRev r => dac; 0.15 => r.mix; 0.8 => m.gain;
+0 => int armed;
+fun void gestures() { while (true) { wekGesture => now; wekClass % 9 => m.preset; 1.0 => m.strike; } }
+spork ~ gestures();
+while (true) {
+    if (wek1 > 0.35 && !armed) {
+        1 => armed;
+        wekClass % 9 => m.preset;                  // 0 marimba 1 vibraphone 2 agogo 3 wood 4 reso 5 wood2 6 beats 7 two-fixed 8 clump
+        0.2 + 0.8 * wek2 => m.stickHardness;
+        0.3 + 0.4 * wek0 => m.strikePosition;
+        0.3 + 0.7 * wek0 => m.strike;
+    }
+    if (wek1 < 0.15) 0 => armed;                   // re-arm once the onset has passed
+    2::ms => now;
+}`,
+  'chord pad · gamepad (wekClass chord · wek0 brightness · wek1 swell · wek2 detune)': `// Four detuned saws through a filter. A classifier (face buttons, poses) picks the chord, the sticks shape it.
+global float wek0; global float wek1; global float wek2; global int wekClass;
+[[0,4,7,11],[0,3,7,10],[0,5,7,10],[0,4,7,10],[0,3,6,10]] @=> int chords[][];
+SawOsc v[4]; LPF f => Gain g => NRev r => dac; 0.2 => r.mix; 0.0 => g.gain; 2 => f.Q;
+for (0 => int i; i < 4; i++) { v[i] => f; 0.12 => v[i].gain; }
+while (true) {
+    chords[wekClass % chords.size()] @=> int ch[];
+    for (0 => int i; i < 4; i++) v[i].freq() + (Std.mtof(48 + ch[i]) * (1.0 + (i - 1.5) * 0.004 * wek2) - v[i].freq()) * 0.05 => v[i].freq;
+    300.0 * Math.pow(2.0, wek0 * 4.0) => f.freq;
+    g.gain() + (wek1 - g.gain()) * 0.03 => g.gain;
+    5::ms => now;
+}`,
+  'step sequencer (wek0 tempo · wek1 density · wek2 swing · wekClass pattern)': `// A 16-step drum machine. Density adds or removes off-beat hits, swing delays the even steps.
+global float wek0; global float wek1; global float wek2; global int wekClass;
+SinOsc k => ADSR ke => dac; Noise n => BPF hb => ADSR he => dac; Noise sn => BPF sb => ADSR se => dac;
+ke.set(1::ms, 120::ms, 0.0, 10::ms); he.set(1::ms, 40::ms, 0.0, 10::ms); se.set(1::ms, 90::ms, 0.0, 10::ms);
+6000 => hb.freq; 1 => hb.Q; 1800 => sb.freq; 0.7 => sb.Q; 0.8 => k.gain; 0.5 => n.gain; 0.6 => sn.gain;
+// 1 = kick, 2 = snare, 4 = hat, add them up; 0 = decided by density
+[[1,0,4,0, 2,0,4,0, 1,0,4,1, 2,0,4,0],
+ [1,4,4,4, 2,4,1,4, 1,4,4,4, 2,4,4,4],
+ [1,0,2,0, 1,0,2,0, 1,0,2,0, 1,2,0,2],
+ [5,0,0,1, 6,0,0,0, 5,0,1,0, 6,0,4,4]] @=> int pats[][];
+0 => int step;
+while (true) {
+    pats[wekClass % pats.size()][step % 16] => int h;
+    if (h == 0 && Math.random2f(0, 1) < wek1 * 0.8) 4 => h;         // density fills the gaps with hats
+    if ((h & 1) || (h == 4 && Math.random2f(0, 1) < wek1 * 0.3)) { 150.0 => k.freq; ke.keyOn(); }
+    if (h & 2) se.keyOn();
+    if (h & 4) he.keyOn();
+    (60.0 / (70.0 + wek0 * 110.0) / 4.0)::second => dur sixteenth;  // 70 .. 180 bpm
+    (step % 2 == 0 ? 1.0 + wek2 * 0.6 : 1.0 - wek2 * 0.6) * sixteenth => dur d;
+    for (0 => int i; i < 40; i++) { 150.0 - 110.0 * i / 40.0 => k.freq; d / 40 => now; }  // kick pitch sweep
+    ke.keyOff(); se.keyOff(); he.keyOff();
+    step++;
+}`,
+  'FM bells (wek0 pitch · wek1 ratio · wek2 index · wekGesture ring)': `// Two-operator FM. The carrier/modulator ratio makes it bell, horn or clang; the index is the brightness.
+// Rings on every DTW gesture and on its own every bar.
+global float wek0; global float wek1; global float wek2; global Event wekGesture;
+SinOsc m => SinOsc c => ADSR e => NRev r => dac; 2 => c.sync; 0.3 => r.mix; 0.5 => e.gain;
+e.set(2::ms, 1500::ms, 0.0, 200::ms);
+fun void ring() { e.keyOn(); 1.2::second => now; e.keyOff(); }
+fun void gestures() { while (true) { wekGesture => now; spork ~ ring(); } }
+spork ~ gestures();
+while (true) {
+    Std.mtof(48 + (wek0 * 36.0) $ int) => float f;
+    f => c.freq;
+    f * (0.5 + (wek1 * 7.0) $ int * 0.5) => m.freq;     // ratios 0.5, 1, 1.5 ... 4
+    f * wek2 * 4.0 => m.gain;                            // modulation index
+    spork ~ ring();
+    2::second => now;
+}`,
   'blank': `// Your composition. Declare the Wekinator globals you want:
 global float wek0; global float wek1; global float wek2;
 global int wekClass; global Event wekGesture;
@@ -80,6 +178,7 @@ const wekOut = new WekOutput({ names: ['wek0', 'wek1', 'wek2', 'wek3'], smoothin
 let chuck = null, shred = null, declared = { floats: new Set(), ints: new Set(), events: new Set(), arrays: new Set() }, analyser = null;
 const values = { floats: {}, cls: 0 };
 window.chuckState = () => ({ chuck: !!chuck, shred, declared: { floats: [...declared.floats], ints: [...declared.ints], events: [...declared.events] }, values });
+window.chuckPresets = Object.keys(PRESETS);
 window.chuckGetFloat = (n) => (chuck ? chuck.getFloat(n) : null); // handy in the console
 
 // presets

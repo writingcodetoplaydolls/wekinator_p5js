@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Input: serial sensors</title>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script><script src="wekinator-bus.js"></script>
+<style>html,body{margin:0;height:100%;background:#14161b;color:#e8e9ee;font:13px system-ui,sans-serif;overflow:hidden}canvas{display:block}.hud{position:fixed;left:10px;top:10px;color:#9a9fae;line-height:1.5;z-index:2;max-width:calc(100% - 20px)}.hud b{color:#e8e9ee}.hud button,.hud select{background:#262931;color:#e8e9ee;border:1px solid #3a3e49;border-radius:6px;padding:2px 8px;font:inherit;cursor:pointer}.hud .warn{color:#ffc857}details{margin-top:4px}summary{cursor:pointer;color:#5ec4ff}pre{background:#0f1115;border:1px solid #3a3e49;border-radius:6px;padding:8px;font:11px/1.4 ui-monospace,Menlo,monospace;max-height:40vh;overflow:auto;color:#dfe3ea}</style></head>
+<body><div class="hud"><b>Input sketch · serial sensors</b> &nbsp;<button id="connect">⚡ connect board</button> <select id="baud"><option>9600</option><option selected>115200</option></select> baud
+&nbsp;<button id="sim">simulate sensors</button> &nbsp;<button id="reset">reset ranges</button><br>
+the board prints one line per reading, numbers separated by commas (<code>23.5,512,0</code>); each channel is auto-scaled to 0–1 from the range seen so far<br>
+<span id="st"></span> <span id="warn" class="warn"></span>
+<details><summary>Arduino sketch: ultrasonic distance (HC-SR04) + pressure (FSR) + one spare analog pin</summary><pre id="ino"></pre></details></div>
+<script src="sketch.js"></script></body></html>

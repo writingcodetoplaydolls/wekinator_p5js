@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Input: contact mic</title>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script><script src="wekinator-bus.js"></script>
+<style>html,body{margin:0;height:100%;background:#14161b;color:#e8e9ee;font:13px system-ui,sans-serif;overflow:hidden}canvas{display:block}.hud{position:fixed;left:10px;top:10px;color:#9a9fae;line-height:1.5;z-index:2}.hud b{color:#e8e9ee}.hud button,.hud select,.hud input{background:#262931;color:#e8e9ee;border:1px solid #3a3e49;border-radius:6px;padding:2px 8px;font:inherit;cursor:pointer;max-width:220px;vertical-align:middle}.hud input[type=range]{width:90px;padding:0}.hud .warn{color:#ffc857}</style></head>
+<body><div class="hud"><b>Input sketch · contact mic</b> &nbsp;<button id="start">▶ start</button> input: <select id="dev"><option value="">default microphone</option><option value="test">built-in test taps</option></select>
+&nbsp;gain <input id="gain" type="range" min="0" max="40" value="12"> <span id="gainv">12 dB</span>
+&nbsp;hold peak <select id="hold"><option value="0">off</option><option value="120" selected>120 ms</option><option value="300">300 ms</option></select><br>
+features: level · onset · brightness · ring &nbsp;·&nbsp; browser echo cancellation, noise suppression and auto gain are switched off<br><span id="st"></span> <span id="warn" class="warn"></span></div>
+<script src="sketch.js"></script></body></html>
