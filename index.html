@@ -62,21 +62,6 @@
     <a class="btn" href="https://github.com/writingcodetoplaydolls/wekinator_p5js" target="_blank" rel="noopener">Source on GitHub</a>
   </div>
 </section>
-<section class="gallery" id="ion-trap">
-  <h2>Ion trap · collective motion</h2>
-  <p class="note" style="padding:0 0 10px">A chain of trapped ions and its normal modes &mdash; sway, breathing, rocking, zigzag &mdash; as a Wekinator instrument and as two standalone simulations. A classical small-displacement normal-mode illustration (James, <i>Appl. Phys. B</i> 66, 181, 1998), not a quantum trajectory; sound is frequency-ratio sonification.</p>
-  <h2 style="font-size:15px">Full p5.js tools (in Wekinator)</h2>
-  <div class="cards">
-    <div class="card"><b>Ion modes &mdash; input</b><span>normalized motion features (sway, breathing, rocking, zigzag&hellip;) plus a spatial motion stream</span><a href="wekinator-p5/sketches/inputs/ion-modes/index.html" target="_blank" rel="noopener">open in a tab &#8599;</a></div>
-    <div class="card"><b>Ion modes &mdash; output</b><span>three continuous outputs steer mode blend, amplitude and animation speed</span><a href="wekinator-p5/sketches/outputs/ion-modes/index.html" target="_blank" rel="noopener">open in a tab &#8599;</a></div>
-    <div class="card"><b>Ion spatial sound &mdash; output</b><span>moving sound sources on a sphere: calculated tones or two learned ChucK voices</span><a href="wekinator-p5/sketches/outputs/ion-spatial/index.html" target="_blank" rel="noopener">open in a tab &#8599;</a></div>
-  </div>
-  <h2 style="font-size:15px">Standalone simulations</h2>
-  <div class="cards">
-    <div class="card"><b>Sway and Breathing</b><span>the normal modes of an ion chain, with frequency-ratio sonification &mdash; one self-contained figure</span><a href="ion-sims/collective-ion-motion.html" target="_blank" rel="noopener">open in a tab &#8599;</a></div>
-    <div class="card"><b>Spatial listening</b><span>ion modes on the left, a binaural sphere on the right: choose a mode, start audio, listen from inside (headphones)</span><a href="ion-sims/spatial-listening.html" target="_blank" rel="noopener">open in a tab &#8599;</a></div>
-  </div>
-</section>
 <header id="demo">
   <h1>Wekinator for p5.js</h1>
   <p>Interactive machine learning, Fiebrink-style: an <b>input sketch</b> sends features, the <b>hub</b> learns a mapping from your examples, an <b>output sketch</b> does something with the result. Mix and match any input with any output.</p>
@@ -189,6 +174,14 @@
   $('hubSel').onchange = makeHub;
   makeHub();
 </script>
+<section class="gallery" id="ion-trap">
+  <h2>Ion trap &middot; standalone simulations</h2>
+  <p class="note" style="padding:0 0 10px">The collective motion of a chain of trapped ions &mdash; sway, breathing, rocking, zigzag &mdash; as two self-contained pages. The same modes drive the <b>ion modes</b> and <b>ion spatial sound</b> sketches in the demo above. A classical small-displacement normal-mode illustration (James, <i>Appl. Phys. B</i> 66, 181, 1998); sound is frequency-ratio sonification.</p>
+  <div class="cards">
+    <div class="card"><b>Sway and Breathing</b><span>the normal modes of an ion chain, with frequency-ratio sonification &mdash; one self-contained figure</span><a href="ion-sims/collective-ion-motion.html" target="_blank" rel="noopener">open in a tab &#8599;</a></div>
+    <div class="card"><b>Spatial listening</b><span>ion modes on the left, a binaural sphere on the right: choose a mode, start audio, listen from inside (headphones)</span><a href="ion-sims/spatial-listening.html" target="_blank" rel="noopener">open in a tab &#8599;</a></div>
+  </div>
+</section>
 <section class="gallery">
   <h2>Input sketches</h2>
   <div class="cards">
