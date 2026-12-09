@@ -1,7 +1,7 @@
 # Wekinator for p5.js
 
 A browser reimplementation of [Rebecca Fiebrink's Wekinator](http://www.wekinator.org/) for the p5.js
-editor. It keeps the part that made the original useful: **input sketches**, the **Wekinator hub**, and
+editor. The original structure is genius: **input sketches**, the **Wekinator hub**, and
 **output sketches** are separate programs that only share a message bus, so any input can drive any
 output and you can swap either side without touching the other.
 
@@ -17,7 +17,7 @@ over, and a small bridge turns the bus into real UDP OSC for Processing / Max / 
 ## Try it
 
 * `demo/` is a page that hosts the hub with an input and an output sketch beside it, each swappable.
-* `sketches/` are stand-alone p5 editor sketches. Open the hub in one tab and any input + output in
+* `sketches/` are stand-alone p5.js editor sketches. Open the hub in one tab and any input + output in
   other tabs; they find each other over a `BroadcastChannel` (same browser, same origin, which the
   p5 editor's preview frames share).
 * `sketches/all-in-one/` runs an input sketch, the hub and an output sketch in one page with p5
@@ -108,6 +108,7 @@ Not carried over from the original: AdaBoost, decision trees, SVM, decision stum
 Wekinator Input Helper for feature extraction.
 
 #### RapidLib (optional)
+I found this via Phoenix Perry's website.
 
 [RapidLib](https://github.com/mzed/RapidLib) is Michael Zbyszynski's C++ library "inspired by
 Wekinator" (BSD-3) and the engine inside [InteractML](https://github.com/Interactml/iml-ue4) for
