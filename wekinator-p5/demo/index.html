@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wekinator for p5.js</title>
 <meta name="claude:search" content="A browser version of Wekinator, the interactive machine learning tool by Rebecca Fiebrink, built for p5.js. Pick an input sketch (mouse, knobs, gestures, MIDI, audio spectrum), record examples, train, and drive an output sketch: three.js torus, particles, synth, shapes, MIDI out, ChucK composer, quantum Bell test, Magenta MusicVAE loops, a RAVE neural audio decoder. Dark three-panel page with a hub panel of sliders and Record, Train, Run buttons.">
-<script>var RapidLib = {};</script><script src="rapidlib.js"></script><script src="wekinator-bus.js"></script>
-<script src="wekinator.js"></script>
+<script>var RapidLib = {};</script><script src="../lib/vendor/rapidlib.js"></script><script src="../lib/wekinator-bus.js"></script>
+<script src="../lib/wekinator.js"></script>
 <style>
   :root{--bg:#14161b;--panel:#1d1f24;--line:#3a3e49;--fg:#e8e9ee;--dim:#9a9fae;--acc:#5ec4ff;--rec:#ff5c6c;--run:#5bd98a}
   *{box-sizing:border-box}
@@ -89,22 +89,22 @@
 </p>
 <script>
   const INPUTS = {
-    mouse:    { src: 'sketches/inputs/mouse/index.html',    desc: '2 features: mouse x and y, normalised 0–1. Keys r / s / t / space control the hub remotely.' },
-    knobs:    { src: 'sketches/inputs/knobs/index.html',    desc: '4 features from virtual knobs. Drag, or arrow keys. Stands in for a sensor board or MIDI controller.' },
-    gestures: { src: 'sketches/inputs/gestures/index.html', desc: 'Gesture pad for the DTW hub: press 1–4 to choose which gesture you are teaching, 0 to recognise, then draw.' },
-    spectrum: { src: 'sketches/inputs/spectrum/index.html', desc: '4 features from audio: loudness, spectral centroid, flux, pitch. Microphone where allowed, else a built-in test signal. The window selector is the time–frequency uncertainty relation, Δt·Δf = 1.' },
-    midi:     { src: 'sketches/inputs/midi/index.html',     desc: '7 features from MIDI: note, velocity, pitch bend and four CCs. A real controller via Web MIDI where the browser allows it; the on-screen keyboard and sliders always work.' },
+    mouse:    { src: '../sketches/inputs/mouse/index.html',    desc: '2 features: mouse x and y, normalised 0–1. Keys r / s / t / space control the hub remotely.' },
+    knobs:    { src: '../sketches/inputs/knobs/index.html',    desc: '4 features from virtual knobs. Drag, or arrow keys. Stands in for a sensor board or MIDI controller.' },
+    gestures: { src: '../sketches/inputs/gestures/index.html', desc: 'Gesture pad for the DTW hub: press 1–4 to choose which gesture you are teaching, 0 to recognise, then draw.' },
+    spectrum: { src: '../sketches/inputs/spectrum/index.html', desc: '4 features from audio: loudness, spectral centroid, flux, pitch. Microphone where allowed, else a built-in test signal. The window selector is the time–frequency uncertainty relation, Δt·Δf = 1.' },
+    midi:     { src: '../sketches/inputs/midi/index.html',     desc: '7 features from MIDI: note, velocity, pitch bend and four CCs. A real controller via Web MIDI where the browser allows it; the on-screen keyboard and sliders always work.' },
   };
   const OUTPUTS = {
-    torus:     { src: 'sketches/outputs/three-torus/index.html', desc: 'three.js torus knot: output 1 → hue, 2 → spin, 3 → knot twist. Works with 1–3 outputs.' },
-    particles: { src: 'sketches/outputs/particles/index.html',   desc: 'p5 particle swarm: output 1 → hue, 2 → speed, 3 → spread.' },
-    synth:     { src: 'sketches/outputs/synth/index.html',       desc: 'Web Audio synth: output 1 → pitch, 2 → filter, 3 → vibrato. Click inside once to start sound.' },
-    shapes:    { src: 'sketches/outputs/shapes/index.html',      desc: 'Classifier / DTW output: the class index picks a shape (circle, square, triangle, star).' },
-    midi:      { src: 'sketches/outputs/midi/index.html',        desc: 'MIDI out: continuous outputs become control changes, a class or gesture becomes a note. Monitor shows the messages even with no device.' },
-    quantum:   { src: 'sketches/outputs/quantum/index.html',     desc: 'Two simulated qubits: outputs set Alice\'s and Bob\'s measurement angles and the entangling strength; an exact CHSH meter shows S against the local bound 2 and Tsirelson\'s 2√2. Sonify shots to hear the correlations.' },
-    magenta:   { src: 'sketches/outputs/magenta/index.html',     desc: 'Magenta MusicVAE: outputs 1–2 move through a pad whose corners are random latent vectors; the decoder renders a 2-bar drum or melody loop from the blend. Output 3 → temperature, 4 → tempo. Loads an 18 MB checkpoint once (falls back to a procedural decoder offline).' },
-    rave:      { src: 'sketches/outputs/rave/index.html',        desc: 'RAVE decoder (IRCAM): each output steers one latent dimension of a neural audio model decoded in real time (ONNX in a Web Worker). Ships with a built-in harmonic stand-in; load a real RAVE export from the file picker. Click Start audio.' },
-    chuck:     { src: 'sketches/outputs/chuck/index.html',       desc: 'ChucK composer: write ChucK code (runs in the browser via WebChucK); outputs arrive as globals wek0, wek1, …, wekClass and a wekGesture event. Click Start audio.' },
+    torus:     { src: '../sketches/outputs/three-torus/index.html', desc: 'three.js torus knot: output 1 → hue, 2 → spin, 3 → knot twist. Works with 1–3 outputs.' },
+    particles: { src: '../sketches/outputs/particles/index.html',   desc: 'p5 particle swarm: output 1 → hue, 2 → speed, 3 → spread.' },
+    synth:     { src: '../sketches/outputs/synth/index.html',       desc: 'Web Audio synth: output 1 → pitch, 2 → filter, 3 → vibrato. Click inside once to start sound.' },
+    shapes:    { src: '../sketches/outputs/shapes/index.html',      desc: 'Classifier / DTW output: the class index picks a shape (circle, square, triangle, star).' },
+    midi:      { src: '../sketches/outputs/midi/index.html',        desc: 'MIDI out: continuous outputs become control changes, a class or gesture becomes a note. Monitor shows the messages even with no device.' },
+    quantum:   { src: '../sketches/outputs/quantum/index.html',     desc: 'Two simulated qubits: outputs set Alice\'s and Bob\'s measurement angles and the entangling strength; an exact CHSH meter shows S against the local bound 2 and Tsirelson\'s 2√2. Sonify shots to hear the correlations.' },
+    magenta:   { src: '../sketches/outputs/magenta/index.html',     desc: 'Magenta MusicVAE: outputs 1–2 move through a pad whose corners are random latent vectors; the decoder renders a 2-bar drum or melody loop from the blend. Output 3 → temperature, 4 → tempo. Loads an 18 MB checkpoint once (falls back to a procedural decoder offline).' },
+    rave:      { src: '../sketches/outputs/rave/index.html',        desc: 'RAVE decoder (IRCAM): each output steers one latent dimension of a neural audio model decoded in real time (ONNX in a Web Worker). Ships with a built-in harmonic stand-in; load a real RAVE export from the file picker. Click Start audio.' },
+    chuck:     { src: '../sketches/outputs/chuck/index.html',       desc: 'ChucK composer: write ChucK code (runs in the browser via WebChucK); outputs arrive as globals wek0, wek1, …, wekClass and a wekGesture event. Click Start audio.' },
   };
   const HUBS = {
     reg3:  { desc: 'Three regression outputs in [0,1], a neural network each (Wekinator\'s default). Change the learner per output in the dropdowns.', opts: { inputs: 2, outputs: 3 } },
