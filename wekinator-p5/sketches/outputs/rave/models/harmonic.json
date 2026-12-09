@@ -1,0 +1,19 @@
+{
+ "name": "harmonic stand-in",
+ "latent_size": 8,
+ "ratio": 512,
+ "sr": 44100,
+ "channels": 1,
+ "range": 1.0,
+ "labels": [
+  "pitch",
+  "brightness",
+  "odd/even",
+  "inharmonic",
+  "tremolo",
+  "noise",
+  "-",
+  "-"
+ ],
+ "note": "Hand-built additive synth in ONNX, same input/output contract as a RAVE decoder export. Not a trained model."
+}

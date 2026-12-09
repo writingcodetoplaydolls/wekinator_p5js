@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wekinator for p5.js</title>
+<meta name="claude:search" content="A browser version of Wekinator, the interactive machine learning tool by Rebecca Fiebrink, built for p5.js. Pick an input sketch (mouse, knobs, gestures, MIDI, audio spectrum), record examples, train, and drive an output sketch: three.js torus, particles, synth, shapes, MIDI out, ChucK composer, quantum Bell test, Magenta MusicVAE loops, a RAVE neural audio decoder. Dark three-panel page with a hub panel of sliders and Record, Train, Run buttons.">
+<script>var RapidLib = {};</script><script src="rapidlib.js"></script><script src="wekinator-bus.js"></script>
+<script src="wekinator.js"></script>
+<style>
+  :root{--bg:#14161b;--panel:#1d1f24;--line:#3a3e49;--fg:#e8e9ee;--dim:#9a9fae;--acc:#5ec4ff;--rec:#ff5c6c;--run:#5bd98a}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:baseline;gap:14px;padding:16px 20px 8px;flex-wrap:wrap}
+  header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+  header p{margin:0;color:var(--dim)}
+  .steps{display:flex;gap:10px;padding:4px 20px 14px;flex-wrap:wrap;color:var(--dim);font-size:13px}
+  .steps span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+  .steps b{color:var(--fg);font-weight:600}
+  main{display:grid;grid-template-columns:minmax(260px,1fr) 390px minmax(260px,1fr);gap:16px;padding:0 20px 20px;align-items:start}
+  @media (max-width:1100px){main{grid-template-columns:1fr 1fr}main>.hub{grid-column:1/-1;order:-1;justify-self:center}}
+  @media (max-width:640px){main{grid-template-columns:1fr}}
+  .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .bar h3{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+  .bar .arrow{color:var(--acc);font-size:12px;margin-left:auto}
+  select,.linkbtn{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font:inherit;font-size:13px;text-decoration:none}
+  .linkbtn{color:var(--dim)} .linkbtn:hover{color:var(--fg)}
+  iframe{width:100%;aspect-ratio:4/3;min-height:260px;border:1px solid var(--line);border-radius:10px;background:#000;display:block}
+  .desc{color:var(--dim);font-size:13px;min-height:1.4em}
+  .hub{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+  .hub .wek{width:100%}
+  .note{color:var(--dim);font-size:12px;padding:0 20px 24px;max-width:1100px}
+  .note code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+  .flow{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px}
+  .flow i{font-style:normal;color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Wekinator for p5.js</h1>
+  <p>Interactive machine learning, Fiebrink-style: an <b>input sketch</b> sends features, the <b>hub</b> learns a mapping from your examples, an <b>output sketch</b> does something with the result. Mix and match any input with any output.</p>
+</header>
+<div class="steps">
+  <span><b>1</b> move in the input sketch, set the output sliders to the values you want there</span>
+  <span><b>2</b> press <b>Record</b> while you move around that pose, stop, repeat for a few poses</span>
+  <span><b>3</b> <b>Train</b></span>
+  <span><b>4</b> <b>Run</b> and play</span>
+</div>
+<main>
+  <section class="col">
+    <div class="bar"><h3>Input sketch</h3>
+      <select id="inSel"></select>
+      <a class="linkbtn" id="inOpen" href="#" target="_blank" rel="noopener">open in tab ↗</a>
+      <span class="arrow">/wek/inputs →</span>
+    </div>
+    <iframe id="inFrame" title="input sketch"></iframe>
+    <div class="desc" id="inDesc"></div>
+  </section>
+  <section class="hub">
+    <div class="bar"><h3>Wekinator hub</h3>
+      <select id="hubSel">
+        <option value="reg3">3 continuous outputs</option>
+        <option value="cls4">1 classifier · 4 classes</option>
+        <option value="mixed">2 continuous + 1 classifier</option>
+        <option value="dtw">DTW gestures · 4</option>
+        <option value="bell">Bell test · 3 outputs</option>
+        <option value="vae">MusicVAE pad · 4 outputs</option>
+        <option value="rave8">RAVE latents · 8 outputs</option>
+      </select>
+    </div>
+    <div id="panel"></div>
+    <div class="desc" id="hubDesc"></div>
+  </section>
+  <section class="col">
+    <div class="bar"><h3>Output sketch</h3>
+      <select id="outSel"></select>
+      <a class="linkbtn" id="outOpen" href="#" target="_blank" rel="noopener">open in tab ↗</a>
+      <span class="arrow">→ /wek/outputs</span>
+    </div>
+    <iframe id="outFrame" title="output sketch"></iframe>
+    <div class="desc" id="outDesc"></div>
+  </section>
+</main>
+<p class="note">
+  Each panel is an independent sketch in its own frame. They only share the message bus (<code>/wek/inputs</code>, <code>/wek/outputs</code>, <code>/wekinator/control/…</code>, the same addresses the original Wekinator used over OSC).
+  In the p5 web editor the same files run as separate sketches in separate tabs; a small bridge turns the bus into real UDP OSC for Processing, Max, SuperCollider or openFrameworks.
+  Learners: k-nearest neighbour, naive Bayes, neural-network classifier; neural network, linear, polynomial and k-NN regression; dynamic time warping for gestures.
+</p>
+<script>
+  const INPUTS = {
+    mouse:    { src: 'sketches/inputs/mouse/index.html',    desc: '2 features: mouse x and y, normalised 0–1. Keys r / s / t / space control the hub remotely.' },
+    knobs:    { src: 'sketches/inputs/knobs/index.html',    desc: '4 features from virtual knobs. Drag, or arrow keys. Stands in for a sensor board or MIDI controller.' },
+    gestures: { src: 'sketches/inputs/gestures/index.html', desc: 'Gesture pad for the DTW hub: press 1–4 to choose which gesture you are teaching, 0 to recognise, then draw.' },
+    spectrum: { src: 'sketches/inputs/spectrum/index.html', desc: '4 features from audio: loudness, spectral centroid, flux, pitch. Microphone where allowed, else a built-in test signal. The window selector is the time–frequency uncertainty relation, Δt·Δf = 1.' },
+    midi:     { src: 'sketches/inputs/midi/index.html',     desc: '7 features from MIDI: note, velocity, pitch bend and four CCs. A real controller via Web MIDI where the browser allows it; the on-screen keyboard and sliders always work.' },
+  };
+  const OUTPUTS = {
+    torus:     { src: 'sketches/outputs/three-torus/index.html', desc: 'three.js torus knot: output 1 → hue, 2 → spin, 3 → knot twist. Works with 1–3 outputs.' },
+    particles: { src: 'sketches/outputs/particles/index.html',   desc: 'p5 particle swarm: output 1 → hue, 2 → speed, 3 → spread.' },
+    synth:     { src: 'sketches/outputs/synth/index.html',       desc: 'Web Audio synth: output 1 → pitch, 2 → filter, 3 → vibrato. Click inside once to start sound.' },
+    shapes:    { src: 'sketches/outputs/shapes/index.html',      desc: 'Classifier / DTW output: the class index picks a shape (circle, square, triangle, star).' },
+    midi:      { src: 'sketches/outputs/midi/index.html',        desc: 'MIDI out: continuous outputs become control changes, a class or gesture becomes a note. Monitor shows the messages even with no device.' },
+    quantum:   { src: 'sketches/outputs/quantum/index.html',     desc: 'Two simulated qubits: outputs set Alice\'s and Bob\'s measurement angles and the entangling strength; an exact CHSH meter shows S against the local bound 2 and Tsirelson\'s 2√2. Sonify shots to hear the correlations.' },
+    magenta:   { src: 'sketches/outputs/magenta/index.html',     desc: 'Magenta MusicVAE: outputs 1–2 move through a pad whose corners are random latent vectors; the decoder renders a 2-bar drum or melody loop from the blend. Output 3 → temperature, 4 → tempo. Loads an 18 MB checkpoint once (falls back to a procedural decoder offline).' },
+    rave:      { src: 'sketches/outputs/rave/index.html',        desc: 'RAVE decoder (IRCAM): each output steers one latent dimension of a neural audio model decoded in real time (ONNX in a Web Worker). Ships with a built-in harmonic stand-in; load a real RAVE export from the file picker. Click Start audio.' },
+    chuck:     { src: 'sketches/outputs/chuck/index.html',       desc: 'ChucK composer: write ChucK code (runs in the browser via WebChucK); outputs arrive as globals wek0, wek1, …, wekClass and a wekGesture event. Click Start audio.' },
+  };
+  const HUBS = {
+    reg3:  { desc: 'Three regression outputs in [0,1], a neural network each (Wekinator\'s default). Change the learner per output in the dropdowns.', opts: { inputs: 2, outputs: 3 } },
+    cls4:  { desc: 'One classifier with 4 classes, k-nearest neighbour by default. Pick a class, record a pose, repeat.', opts: { inputs: 2, outputs: [{ name: 'shape', classes: 4 }] } },
+    mixed: { desc: 'Two continuous outputs and one classifier, trained together from the same examples.', opts: { inputs: 2, outputs: [{ name: 'hue', min: 0, max: 1 }, { name: 'speed', min: 0, max: 1 }, { name: 'shape', classes: 4 }] } },
+    bell:  { desc: 'Three continuous outputs named for the Bell test: Alice\'s angle, Bob\'s angle, entangling strength. Pair with the quantum output. Record poses for "classical" (entangle 0) and "quantum" (entangle 1) and move between them.', opts: { inputs: 2, outputs: [{ name: 'alice-angle', min: 0, max: 1 }, { name: 'bob-angle', min: 0, max: 1 }, { name: 'entangle', min: 0, max: 1 }] } },
+    vae:   { desc: 'Four continuous outputs for the Magenta output: latent x, latent y, temperature, tempo. Record a pose per corner of the pad (A top-left … D bottom-right) and move between them.', opts: { inputs: 2, outputs: [{ name: 'latent-x', min: 0, max: 1 }, { name: 'latent-y', min: 0, max: 1 }, { name: 'temperature', min: 0, max: 1 }, { name: 'tempo', min: 0, max: 1 }] } },
+    rave8: { desc: 'Eight continuous outputs for the RAVE output: one per latent dimension (the stand-in labels them pitch, brightness, odd/even, inharmonic, tremolo, noise).', opts: { inputs: 2, outputs: Array.from({ length: 8 }, (_, i) => ({ name: 'latent-' + (i + 1), min: 0, max: 1 })) } },
+    dtw:   { desc: 'Dynamic time warping: hold a gesture button (or 1–4) while performing, or use the gesture pad input. Run, then perform; matches below the threshold fire.', opts: { inputs: 2, dtw: true, gestures: 4 } },
+  };
+  const $ = (id) => document.getElementById(id);
+  function fill(sel, map, def) { for (const k of Object.keys(map)) { const o = document.createElement('option'); o.value = k; o.textContent = k; sel.appendChild(o); } sel.value = def; }
+  fill($('inSel'), INPUTS, 'mouse'); fill($('outSel'), OUTPUTS, 'torus');
+  function setFrame(frame, open, desc, entry) { frame.src = entry.src; open.href = entry.src; desc.textContent = entry.desc; }
+  function syncIn() { setFrame($('inFrame'), $('inOpen'), $('inDesc'), INPUTS[$('inSel').value]); }
+  function syncOut() { setFrame($('outFrame'), $('outOpen'), $('outDesc'), OUTPUTS[$('outSel').value]); }
+  $('inSel').onchange = syncIn; $('outSel').onchange = syncOut;
+
+  // The hub lives in this page. relay:true makes it forward bus messages between the two frames.
+  const bus = new WekBus({ relay: true });
+  let wek = null, gui = null;
+  function makeHub() {
+    const h = HUBS[$('hubSel').value];
+    if (gui) gui.remove();
+    if (wek) wek.dispose();   // detach the old hub from the shared bus, or it keeps answering inputs
+    wek = new Wekinator(Object.assign({ bus }, h.opts));
+    gui = new WekinatorGUI(wek, { parent: '#panel' });
+    $('hubDesc').textContent = h.desc;
+    // sensible pairings
+    if (h.opts.dtw) { $('inSel').value = 'gestures'; $('outSel').value = 'shapes'; }
+    else if ($('hubSel').value === 'bell') { $('outSel').value = 'quantum'; if ($('inSel').value === 'gestures') $('inSel').value = 'mouse'; }
+    else if ($('hubSel').value === 'rave8') { $('outSel').value = 'rave'; if ($('inSel').value === 'gestures') $('inSel').value = 'mouse'; }
+    else if ($('hubSel').value === 'vae') { $('outSel').value = 'magenta'; if ($('inSel').value === 'gestures') $('inSel').value = 'mouse'; }
+    else if (h.opts.outputs && h.opts.outputs.length === 1 && h.opts.outputs[0].classes) { $('outSel').value = 'shapes'; if ($('inSel').value === 'gestures') $('inSel').value = 'mouse'; }
+    else { if ($('outSel').value === 'shapes') $('outSel').value = 'torus'; if ($('inSel').value === 'gestures') $('inSel').value = 'mouse'; }
+    syncIn(); syncOut();
+    window.wek = wek; // handy in the console
+  }
+  $('hubSel').onchange = makeHub;
+  makeHub();
+</script>
+</body>
+</html>

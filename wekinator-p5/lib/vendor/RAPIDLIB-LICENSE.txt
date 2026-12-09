@@ -1,0 +1,1 @@
+RapidLib 1.2.0 (npm "rapidlib"), BSD-3-Clause, Michael Zbyszynski / Goldsmiths EAVI. https://github.com/mzed/RapidLib

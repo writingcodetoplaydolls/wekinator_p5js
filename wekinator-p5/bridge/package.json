@@ -1,0 +1,1 @@
+{ "name": "wekinator-osc-bridge", "version": "1.0.0", "private": true, "description": "WebSocket <-> UDP OSC bridge for wekinator-p5", "main": "osc-bridge.js", "bin": { "wekinator-osc-bridge": "osc-bridge.js" }, "scripts": { "start": "node osc-bridge.js" }, "dependencies": { "ws": "^8.18.0" } }

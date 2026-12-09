@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Output: Magenta MusicVAE</title>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+<script src="wekinator-bus.js"></script>
+<!-- Magenta.js (Apache-2.0) and TensorFlow.js. The checkpoint (~18 MB) is fetched once from Google's bucket, or from ./ckpt if a copy sits next to this file. -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@2.8.6/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@14.9.17/build/Tone.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@magenta/music@1.23.1/es6/core.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@magenta/music@1.23.1/es6/music_vae.js"></script>
+<style>html,body{margin:0;height:100%;background:#14161b;color:#e8e9ee;font:13px system-ui,sans-serif;overflow:hidden}canvas{display:block}
+.hud{position:fixed;left:10px;top:10px;color:#9a9fae;line-height:1.5;z-index:2}.hud b{color:#e8e9ee}
+.hud button,.hud select{font:12px system-ui,sans-serif;background:#23262e;color:#e8e9ee;border:1px solid #3a3e49;border-radius:6px;padding:3px 9px;margin:4px 6px 0 0;cursor:pointer}
+.hud button.on{background:#2f6f4f}.hud label{margin-right:10px}#st{display:block;max-width:560px}</style></head>
+<body><div class="hud"><b>Output sketch · Magenta MusicVAE</b><br>output-1 → latent x · output-2 → latent y · output-3 → temperature · output-4 → tempo<br>
+<select id="ckpt"><option value="drums">Drums · 2 bars</option><option value="melody">Melody · 2 bars</option></select>
+<button id="start">Start audio</button><button id="anchors">New anchors</button><label><input type="checkbox" id="midi"> MIDI out</label>
+<span id="st">loading…</span></div><script src="sketch.js"></script></body></html>

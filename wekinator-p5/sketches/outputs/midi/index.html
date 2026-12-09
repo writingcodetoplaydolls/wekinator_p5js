@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Output: MIDI</title>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script><script src="wekinator-bus.js"></script><style>html,body{margin:0;height:100%;background:#14161b;color:#e8e9ee;font:13px system-ui,sans-serif;overflow:hidden}canvas{display:block}.hud{position:fixed;left:10px;top:10px;color:#9a9fae;line-height:1.5;z-index:2}.hud b{color:#e8e9ee}.hud select{background:#262931;color:#e8e9ee;border:1px solid #3a3e49;border-radius:6px;padding:2px 6px;font:inherit}.hud .warn{color:#ffc857}</style></head>
+<body><div class="hud"><b>Output sketch · MIDI out</b> &nbsp; device: <select id="dev"><option value="">(monitor only)</option></select><br>
+continuous outputs → CC <span id="ccs"></span> · class output → note on · DTW gesture → note on<br><span id="st"></span><br><span id="midiwarn" class="warn"></span></div>
+<script src="sketch.js"></script></body></html>

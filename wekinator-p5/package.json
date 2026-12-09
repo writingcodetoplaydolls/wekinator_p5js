@@ -1,0 +1,15 @@
+{
+  "name": "wekinator-p5",
+  "version": "0.3.0",
+  "description": "Wekinator-style interactive machine learning for p5.js: input sketches, a hub, output sketches (three.js, Web Audio, MIDI, ChucK, Magenta MusicVAE, RAVE, a quantum Bell test) over one message bus",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "sh build.sh",
+    "test": "node test/test.js",
+    "serve": "sh build.sh && npx --yes serve dist",
+    "bridge": "node bridge/osc-bridge.js",
+    "checkpoints": "sh tools/fetch-checkpoints.sh"
+  },
+  "devDependencies": {}
+}

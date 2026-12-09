@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Input: spectrum</title>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script><script src="wekinator-bus.js"></script>
+<style>html,body{margin:0;height:100%;background:#14161b;color:#e8e9ee;font:13px system-ui,sans-serif;overflow:hidden}canvas{display:block}.hud{position:fixed;left:10px;top:10px;color:#9a9fae;line-height:1.5;z-index:2}.hud b{color:#e8e9ee}.hud button,.hud select{background:#262931;color:#e8e9ee;border:1px solid #3a3e49;border-radius:6px;padding:2px 8px;font:inherit;cursor:pointer}.hud .warn{color:#ffc857}</style></head>
+<body><div class="hud"><b>Input sketch · spectrum</b> &nbsp;<button id="start">▶ start</button> source: <select id="src"><option value="mic">microphone</option><option value="test">built-in test signal</option></select>
+&nbsp; window <select id="win"><option>256</option><option>512</option><option>1024</option><option selected>2048</option><option>4096</option><option>8192</option></select><br>
+features: loudness · centroid · flux · pitch &nbsp;·&nbsp; <span id="unc"></span><br><span id="st"></span> <span id="warn" class="warn"></span></div>
+<script src="sketch.js"></script></body></html>
