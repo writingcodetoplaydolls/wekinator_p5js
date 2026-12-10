@@ -57,7 +57,8 @@
   <p class="lead">Interactive machine learning in the browser, after Rebecca Fiebrink's Wekinator: an <b>input sketch</b> sends features, the <b>hub</b> learns a mapping from a few recorded examples, an <b>output sketch</b> turns the result into graphics, sound, MIDI, a ChucK program, a Magenta drum loop, a RAVE voice or a Bell test. Any input works with any output. Nothing to install: it runs here, and each sketch also runs in the p5.js web editor.</p>
   <div class="btns">
     <a class="btn primary" href="#demo">Try it below</a>
-    <a class="btn" href="wekinator-p5/starter/index.html">Starter version: mouse + 3 ChucK sounds</a>
+    <a class="btn" href="wekinator-p5/starter/index.html">Starter 1: mouse + 3 ChucK sounds</a>
+    <a class="btn" href="wekinator-p5/starter-2/index.html">Starter 2: + torus, shapes, chords</a>
     <a class="btn" href="wekinator-p5/sketches/hub/index.html" target="_blank" rel="noopener">Open the hub in a tab</a>
     <a class="btn" href="https://github.com/writingcodetoplaydolls/wekinator_p5js#readme" target="_blank" rel="noopener">Read the guide</a>
     <a class="btn" href="https://github.com/writingcodetoplaydolls/wekinator_p5js" target="_blank" rel="noopener">Source on GitHub</a>
@@ -133,6 +134,7 @@
     <div class="card"><b>RAVE decoder</b><span>each output steers a latent of a neural audio model</span><a href="wekinator-p5/sketches/outputs/rave/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
     <div class="card"><b>Hub</b><span>the learner: record, train, run; open it in one tab and any input and output in others</span><a href="wekinator-p5/sketches/hub/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
     <div class="card"><b>Starter</b><span>for a first session: the mouse, a two-output hub and three short ChucK programs on one page</span><a href="wekinator-p5/starter/index.html">open ↗</a></div>
+    <div class="card"><b>Starter 2</b><span>the mouse, a hub with three continuous outputs and a class, and two outputs at once: torus or shapes beside ChucK chords, arpeggio or bells</span><a href="wekinator-p5/starter-2/index.html">open ↗</a></div>
     <div class="card"><b>All in one</b><span>input, hub and output in a single page</span><a href="wekinator-p5/sketches/all-in-one/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
   </div>
   <p class="note" style="padding:12px 0 0">To use a sketch in the p5.js web editor, create a sketch and upload that folder's <code>index.html</code>, <code>sketch.js</code> and <code>wekinator-bus.js</code> (plus <code>wekinator.js</code> and <code>rapidlib.js</code> for the hub). Open the hub in one tab and an input and an output in others; they find each other automatically. Web Serial, Web MIDI and the Gamepad API need the sketch in its own tab, not the editor's preview frame.</p>

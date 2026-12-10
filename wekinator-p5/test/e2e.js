@@ -323,6 +323,39 @@ const errors = [];
   await page.screenshot({ path: SHOTS + '/starter.png' });
   await page.evaluate(() => wek.stopRunning());
 
+  // Starter 2: mouse -> hub (hue, spin, twist + shape class) -> torus + ChucK chords at once; shapes + the other sounds
+  await page.goto(`http://localhost:${PORT}/starter-2/index.html`); await page.waitForTimeout(1500);
+  const s2Vis = page.frames().find((f) => f.url().includes('starter-2/outputs/torus')), s2Snd = page.frames().find((f) => f.url().includes('starter-2/outputs/chuck-chords'));
+  check('starter 2 loads the torus and the ChucK chords output side by side', !!s2Vis && !!s2Snd, page.frames().map((f) => f.url().split('/').slice(-3).join('/')).join(', '));
+  await s2Snd.click('#start');
+  await s2Snd.waitForFunction(() => chuckState().shred != null || document.getElementById('warn').textContent.startsWith('ChucK'), null, { timeout: 30000 });
+  const s2b = await page.locator('#inFrame').boundingBox();
+  await page.mouse.move(s2b.x + s2b.width * 0.1, s2b.y + s2b.height * 0.1); await page.waitForTimeout(300);
+  await page.evaluate(() => { wek.setOutputs([0.1, 0.2, 0.3, 0]); wek.startRecording(); }); await page.waitForTimeout(600); await page.evaluate(() => wek.stopRecording());
+  await page.mouse.move(s2b.x + s2b.width * 0.9, s2b.y + s2b.height * 0.9); await page.waitForTimeout(300);
+  await page.evaluate(() => { wek.setOutputs([0.9, 0.8, 0.7, 3]); wek.startRecording(); }); await page.waitForTimeout(600); await page.evaluate(() => wek.stopRecording());
+  const s2stats = await page.evaluate(() => new Promise((res) => { wek.on('trained', res); wek.train(); }));
+  await page.evaluate(() => wek.startRunning()); await page.waitForTimeout(900);
+  const s2 = await s2Snd.evaluate(async () => ({ s: chuckState(), w0: await chuckGetFloat('wek0'), w2: await chuckGetFloat('wek2') }));
+  const s2t = await s2Vis.evaluate(() => document.getElementById('st').textContent);
+  check('starter 2: regression + classification train together; ChucK gets wek0..2 and wekClass 3; torus runs', s2stats.length === 4 && s2.s.shred != null && s2.w0 > 0.7 && s2.w2 > 0.5 && s2.s.cls === 3 && /hub: running/.test(s2t), JSON.stringify({ types: s2stats.map((x) => x.type), s2, s2t }));
+  await page.selectOption('#visSel', 'shapes'); await page.waitForTimeout(1200);
+  const s2sh = await page.frames().find((f) => f.url().includes('starter-2/outputs/shapes')).evaluate(() => ({ cls, hud: document.getElementById('st').textContent }));
+  check('starter 2: shapes sketch reads the class output (star = class 3) beside the continuous outputs', s2sh.cls === 3 && !/no class/.test(s2sh.hud), JSON.stringify(s2sh));
+  const s2bad = [];
+  for (const name of ['arpeggio', 'bells']) {
+    await page.selectOption('#outSel', name); await page.waitForTimeout(1200);
+    const f = page.frames().find((fr) => fr.url().includes('starter-2/outputs/chuck-' + name));
+    await f.click('#start');
+    await f.waitForFunction(() => chuckState().shred != null || /compile error|could not start/.test(document.getElementById('console').textContent + document.getElementById('warn').textContent), null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const r = await f.evaluate(async () => ({ shred: chuckState().shred, cls: chuckState().cls, log: document.getElementById('console').textContent.trim().slice(-120), w0: await chuckGetFloat('wek0') }));
+    if (r.shred == null || !(r.w0 > 0.7) || r.cls !== 3 || /error/.test(r.log)) s2bad.push(name + ': ' + JSON.stringify(r));
+  }
+  check('starter 2: arpeggio and bells compile and receive the outputs and the class', s2bad.length === 0, s2bad.join(' | ').slice(0, 300) || 'both ok');
+  await page.screenshot({ path: SHOTS + '/starter-2.png' });
+  await page.evaluate(() => wek.stopRunning());
+
   // standalone sketches: hub + all-in-one, for console errors
   for (const u of ['sketches/hub/index.html', 'sketches/all-in-one/index.html', 'sketches/outputs/synth/index.html']) {
     const p2 = await ctx.newPage(); const errs = []; p2.on('pageerror', (e) => errs.push(e.message)); p2.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });

@@ -18,7 +18,8 @@ over, and a small bridge turns the bus into real UDP OSC for Processing / Max / 
 
 For a first class there is a stripped-down version in `starter/`: the mouse as the only input, a
 two-output hub, three ChucK programs of about ten lines each, all on one page, with a worksheet in
-`starter/README.md`.
+`starter/README.md`. `starter-2/` is the next step: a hub with three continuous outputs and a
+class, the torus or shapes sketch running beside a ChucK chord pad, arpeggio or bell chord.
 
 * `demo/` is a page that hosts the hub with an input and an output sketch beside it, each swappable.
 * `sketches/` are stand-alone p5 editor sketches. Open the hub in one tab and any input + output in
@@ -308,6 +309,7 @@ tools/                    rave_decoder_to_onnx.py (RAVE → ONNX), make_standin_
 sketches/all-in-one       one page, instance mode
 demo/                     hosted demo page (hub + swappable input/output frames)
 starter/                  the smallest version for a first class: mouse input, 2-output hub, three short ChucK outputs (see starter/README.md)
+starter-2/                second practice version: mouse, hub with 3 continuous + 1 class output, torus/shapes beside ChucK chords, arpeggio, bells
 bridge/osc-bridge.js      WebSocket <-> UDP OSC
 test/                     node test/test.js (learners + hub) · node test/bridge.test.js (OSC) · node test/e2e.js (browser, see file header)
 .github/workflows/        GitHub Pages deploy (build.sh → dist/)

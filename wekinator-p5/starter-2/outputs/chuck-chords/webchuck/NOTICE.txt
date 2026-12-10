@@ -1,0 +1,5 @@
+webchuck.js and webchuck.wasm are the WebChucK engine, downloaded unchanged from
+https://chuck.stanford.edu/webchuck/src/ (WebChucK: MIT, see LICENSE.txt; ChucK itself: GPL-2.0,
+webchuck-client.js is the npm package webchuck@1.2.11 bundled with esbuild;
+https://github.com/ccrma/chuck). They are bundled here so the sketch can run where that host is
+not reachable; delete this folder to load them from chuck.stanford.edu instead.
