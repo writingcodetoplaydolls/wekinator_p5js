@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wekinator for p5.js · starter</title>
+<script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+<script src="wekinator-bus.js"></script>
+<script src="wekinator.js"></script>
+<style>
+  :root{--bg:#14161b;--panel:#1d1f24;--line:#3a3e49;--fg:#e8e9ee;--dim:#9a9fae;--acc:#5ec4ff;--run:#5bd98a}
+  *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+  header{padding:22px 20px 6px;max-width:1200px}h1{font-size:24px;margin:0 0 6px}header p{color:var(--dim);margin:0;max-width:820px}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px 4px}.steps span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--dim)}.steps b{color:var(--fg)}
+  main{display:grid;grid-template-columns:minmax(260px,1fr) 400px minmax(320px,1.3fr);gap:16px;padding:14px 20px 20px;align-items:start}
+  @media (max-width:1000px){main{grid-template-columns:1fr}}
+  section h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  section h2 select,section h2 a{font:12px system-ui;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;text-decoration:none;text-transform:none;letter-spacing:0}
+  iframe{width:100%;height:460px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  .desc{color:var(--dim);font-size:13px;margin-top:8px}
+  .note{padding:0 20px 28px;color:var(--dim);font-size:13px;max-width:1000px}.note code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+  .note a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Wekinator for p5.js · starter</h1>
+  <p>The smallest version: the <b>mouse</b> is the input, a <b>hub</b> with two outputs learns from your examples, and a short <b>ChucK</b> program makes sound from the two outputs. Choose one of the three ChucK programs on the right.</p>
+</header>
+<div class="steps">
+  <span><b>1</b> click <b>Start audio</b> in the ChucK panel</span>
+  <span><b>2</b> put the mouse somewhere in the left panel, set the two sliders in the hub to the sound you want there</span>
+  <span><b>3</b> press <b>Record</b>, wiggle the mouse around that spot for a second, press it again to stop</span>
+  <span><b>4</b> repeat for two or three more spots with different slider settings</span>
+  <span><b>5</b> <b>Train</b>, then <b>Run</b>, then move the mouse and listen</span>
+</div>
+<main>
+  <section>
+    <h2>Input sketch · mouse <a href="inputs/mouse/index.html" target="_blank" rel="noopener">open in tab ↗</a></h2>
+    <iframe id="inFrame" src="inputs/mouse/index.html" title="input sketch"></iframe>
+    <p class="desc">2 features: mouse x and mouse y, each 0–1. Keys r / s / t / space control the hub from here.</p>
+  </section>
+  <section>
+    <h2>Wekinator hub <a href="hub/index.html" target="_blank" rel="noopener">open in tab ↗</a></h2>
+    <div id="panel"></div>
+    <p class="desc">Two outputs, <code>output-1</code> and <code>output-2</code>, each 0–1, learned by a small neural network from the examples you record. Delete last / Clear all undo examples; Save keeps a mapping you like.</p>
+  </section>
+  <section>
+    <h2>Output sketch · ChucK <select id="outSel"></select> <a class="linkbtn" id="outOpen" href="#" target="_blank" rel="noopener">open in tab ↗</a></h2>
+    <iframe id="outFrame" title="output sketch"></iframe>
+    <p class="desc" id="outDesc"></p>
+  </section>
+</main>
+<p class="note">
+  Each panel is its own sketch and they only talk through the message bus (<code>/wek/inputs</code> from the mouse to the hub, <code>/wek/outputs</code> from the hub to ChucK, the same addresses the original Wekinator uses over OSC).
+  The ChucK code is editable: change a number, click <b>Run code</b>, and the mapping you trained still applies. The <a href="README.md">starter README</a> has the exercises. The full version with more inputs, outputs and learners is <a href="../index.html">one level up</a>.
+</p>
+<script>
+  const OUTPUTS = {
+    tone:  { src: 'outputs/chuck-tone/index.html',  desc: 'One sine wave. output-1 → pitch (220–880 Hz), output-2 → volume. The simplest possible program: 8 lines.' },
+    beat:  { src: 'outputs/chuck-beat/index.html',  desc: 'A one-drum machine. output-1 → tempo (60–240 bpm), output-2 → how bright the hit is (a low-pass filter on noise).' },
+    pluck: { src: 'outputs/chuck-pluck/index.html', desc: 'A plucked mandolin. output-1 → which note of a pentatonic scale, output-2 → how fast the notes come.' },
+  };
+  const $ = (id) => document.getElementById(id);
+  for (const k of Object.keys(OUTPUTS)) { const o = document.createElement('option'); o.value = k; o.textContent = k; $('outSel').appendChild(o); }
+  function syncOut() { const e = OUTPUTS[$('outSel').value]; $('outFrame').src = e.src; $('outOpen').href = e.src; $('outDesc').textContent = e.desc; }
+  $('outSel').onchange = syncOut; syncOut();
+  // The hub lives in this page; relay:true forwards bus messages between the two frames.
+  const bus = new WekBus({ relay: true });
+  const wek = new Wekinator({ bus, inputs: 2, outputs: [{ name: 'output-1', min: 0, max: 1 }, { name: 'output-2', min: 0, max: 1 }] });
+  new WekinatorGUI(wek, { parent: '#panel' });
+  window.wek = wek;
+</script>
+</body>
+</html>

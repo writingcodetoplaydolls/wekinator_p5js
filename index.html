@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wekinator for p5.js</title>
 <meta name="description" content="Wekinator for p5.js: interactive machine learning in the browser. Input sketches, a trainable hub, output sketches (three.js, Web Audio, MIDI, ChucK, Magenta MusicVAE, RAVE, a quantum Bell test).">
+<title>Wekinator for p5.js</title>
 <script>var RapidLib = {};</script><script src="wekinator-p5/lib/vendor/rapidlib.js"></script><script src="wekinator-p5/lib/wekinator-bus.js"></script>
 <script src="wekinator-p5/lib/wekinator.js"></script>
 <style>
@@ -57,10 +57,10 @@
   <p class="lead">Interactive machine learning in the browser, after Rebecca Fiebrink's Wekinator: an <b>input sketch</b> sends features, the <b>hub</b> learns a mapping from a few recorded examples, an <b>output sketch</b> turns the result into graphics, sound, MIDI, a ChucK program, a Magenta drum loop, a RAVE voice or a Bell test. Any input works with any output. Nothing to install: it runs here, and each sketch also runs in the p5.js web editor.</p>
   <div class="btns">
     <a class="btn primary" href="#demo">Try it below</a>
+    <a class="btn" href="wekinator-p5/starter/index.html">Starter version: mouse + 3 ChucK sounds</a>
     <a class="btn" href="wekinator-p5/sketches/hub/index.html" target="_blank" rel="noopener">Open the hub in a tab</a>
     <a class="btn" href="https://github.com/writingcodetoplaydolls/wekinator_p5js#readme" target="_blank" rel="noopener">Read the guide</a>
     <a class="btn" href="https://github.com/writingcodetoplaydolls/wekinator_p5js" target="_blank" rel="noopener">Source on GitHub</a>
-    <a class="btn" href="versions.html">Versions</a>
   </div>
 </section>
 <header id="demo">
@@ -108,6 +108,35 @@
     <div class="desc" id="outDesc"></div>
   </section>
 </main>
+<section class="gallery">
+  <h2>Input sketches</h2>
+  <div class="cards">
+    <div class="card"><b>Mouse</b><span>x and y of the pointer, 2 features</span><a href="wekinator-p5/sketches/inputs/mouse/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Knobs</b><span>4 virtual knobs, stands in for a sensor box</span><a href="wekinator-p5/sketches/inputs/knobs/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Gesture pad</b><span>draw gestures for the DTW hub</span><a href="wekinator-p5/sketches/inputs/gestures/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Audio spectrum</b><span>loudness, centroid, flux, pitch from the microphone</span><a href="wekinator-p5/sketches/inputs/spectrum/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>MIDI in</b><span>note, velocity, bend and 4 CCs from a controller</span><a href="wekinator-p5/sketches/inputs/midi/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Game controller</b><span>sticks, triggers and buttons via the Gamepad API; on-screen pad without one</span><a href="wekinator-p5/sketches/inputs/gamepad/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Serial sensors</b><span>Arduino / micro:bit over USB: distance, pressure, bend, light… auto-scaled</span><a href="wekinator-p5/sketches/inputs/serial/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Contact mic</b><span>level, onset, brightness, ring from a piezo; peak hold for hit classifiers</span><a href="wekinator-p5/sketches/inputs/contact-mic/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+  </div>
+  <h2>Output sketches</h2>
+  <div class="cards">
+    <div class="card"><b>three.js torus</b><span>hue, spin and twist of a torus knot</span><a href="wekinator-p5/sketches/outputs/three-torus/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Particles</b><span>a p5 swarm: hue, speed, spread</span><a href="wekinator-p5/sketches/outputs/particles/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Synth</b><span>Web Audio: pitch, filter, vibrato</span><a href="wekinator-p5/sketches/outputs/synth/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Shapes</b><span>a classifier or gesture picks a shape</span><a href="wekinator-p5/sketches/outputs/shapes/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>MIDI out</b><span>continuous outputs become CCs, classes become notes</span><a href="wekinator-p5/sketches/outputs/midi/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>ChucK composer</b><span>ten presets: drone, theremin, blown pipe, struck surface, chord pad, sequencer, FM bells…</span><a href="wekinator-p5/sketches/outputs/chuck/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Quantum Bell test</b><span>two simulated qubits, a live CHSH meter</span><a href="wekinator-p5/sketches/outputs/quantum/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Magenta MusicVAE</b><span>outputs steer a latent pad, a 2-bar loop is decoded</span><a href="wekinator-p5/sketches/outputs/magenta/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>RAVE decoder</b><span>each output steers a latent of a neural audio model</span><a href="wekinator-p5/sketches/outputs/rave/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Hub</b><span>the learner: record, train, run; open it in one tab and any input and output in others</span><a href="wekinator-p5/sketches/hub/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+    <div class="card"><b>Starter</b><span>for a first session: the mouse, a two-output hub and three short ChucK programs on one page</span><a href="wekinator-p5/starter/index.html">open ↗</a></div>
+    <div class="card"><b>All in one</b><span>input, hub and output in a single page</span><a href="wekinator-p5/sketches/all-in-one/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
+  </div>
+  <p class="note" style="padding:12px 0 0">To use a sketch in the p5.js web editor, create a sketch and upload that folder's <code>index.html</code>, <code>sketch.js</code> and <code>wekinator-bus.js</code> (plus <code>wekinator.js</code> and <code>rapidlib.js</code> for the hub). Open the hub in one tab and an input and an output in others; they find each other automatically. Web Serial, Web MIDI and the Gamepad API need the sketch in its own tab, not the editor's preview frame.</p>
+</section>
 <p class="note">
   Each panel is an independent sketch in its own frame. They only share the message bus (<code>/wek/inputs</code>, <code>/wek/outputs</code>, <code>/wekinator/control/…</code>, the same addresses the original Wekinator used over OSC).
   In the p5 web editor the same files run as separate sketches in separate tabs; a small bridge turns the bus into real UDP OSC for Processing, Max, SuperCollider or openFrameworks.
@@ -115,19 +144,16 @@
 </p>
 <script>
   const INPUTS = {
-    'ion-modes': { src: 'wekinator-p5/sketches/inputs/ion-modes/index.html', desc: 'Ion modes: normalized motion features and spatial positions.' },
     mouse:    { src: 'wekinator-p5/sketches/inputs/mouse/index.html',    desc: '2 features: mouse x and y, normalised 0–1. Keys r / s / t / space control the hub remotely.' },
     knobs:    { src: 'wekinator-p5/sketches/inputs/knobs/index.html',    desc: '4 features from virtual knobs. Drag, or arrow keys. Stands in for a sensor board or MIDI controller.' },
     gestures: { src: 'wekinator-p5/sketches/inputs/gestures/index.html', desc: 'Gesture pad for the DTW hub: press 1–4 to choose which gesture you are teaching, 0 to recognise, then draw.' },
     spectrum: { src: 'wekinator-p5/sketches/inputs/spectrum/index.html', desc: '4 features from audio: loudness, spectral centroid, flux, pitch. Microphone where allowed, else a built-in test signal. The window selector is the time–frequency uncertainty relation, Δt·Δf = 1.' },
+    gamepad:  { src: 'wekinator-p5/sketches/inputs/gamepad/index.html',  desc: '10 features from a game controller via the Gamepad API: two sticks, two triggers, four face buttons. Press a button on the pad to connect it; the on-screen pad and keys WASD / IJKL / Q E / 1–4 always work.' },
+    serial:   { src: 'wekinator-p5/sketches/inputs/serial/index.html',   desc: 'Sensors on an Arduino, micro:bit or any board that prints numbers over USB serial (Web Serial, Chrome/Edge, use "open in tab"): distance, pressure, bend, light… each channel auto-scaled to 0–1. The Arduino sketch is in the page. "simulate sensors" works without hardware.' },
+    'contact-mic': { src: 'wekinator-p5/sketches/inputs/contact-mic/index.html', desc: '4 features from a contact mic (piezo): level, onset, brightness, ring, with the browser\'s voice processing off and a peak hold so a classifier can learn which object you hit. Built-in test taps where there is no mic.' },
     midi:     { src: 'wekinator-p5/sketches/inputs/midi/index.html',     desc: '7 features from MIDI: note, velocity, pitch bend and four CCs. A real controller via Web MIDI where the browser allows it; the on-screen keyboard and sliders always work.' },
-    'contact-mic': { src: 'wekinator-p5/sketches/inputs/contact-mic/index.html', desc: '4 features from a piezo / contact microphone: loudness, onset sharpness and more. A tap, scrape or knock becomes control.' },
-    gamepad:  { src: 'wekinator-p5/sketches/inputs/gamepad/index.html',  desc: '10 features from a game controller: both sticks, the two triggers and A/B/X/Y, via the Gamepad API.' },
-    serial:   { src: 'wekinator-p5/sketches/inputs/serial/index.html',   desc: 'Sensors on a microcontroller over Web Serial: comma-separated numbers, each channel auto-scaled to 0-1 (Arduino etc.).' },
   };
   const OUTPUTS = {
-    'ion-spatial': { src: 'wekinator-p5/sketches/outputs/ion-spatial/index.html', desc: 'Moving sound sources in a sphere: calculated tones or two learned ChucK voices.' },
-    'ion-modes': { src: 'wekinator-p5/sketches/outputs/ion-modes/index.html', desc: 'Ion modes: three continuous outputs steer mode blend, amplitude and speed.' },
     torus:     { src: 'wekinator-p5/sketches/outputs/three-torus/index.html', desc: 'three.js torus knot: output 1 → hue, 2 → spin, 3 → knot twist. Works with 1–3 outputs.' },
     particles: { src: 'wekinator-p5/sketches/outputs/particles/index.html',   desc: 'p5 particle swarm: output 1 → hue, 2 → speed, 3 → spread.' },
     synth:     { src: 'wekinator-p5/sketches/outputs/synth/index.html',       desc: 'Web Audio synth: output 1 → pitch, 2 → filter, 3 → vibrato. Click inside once to start sound.' },
@@ -178,44 +204,5 @@
   $('hubSel').onchange = makeHub;
   makeHub();
 </script>
-<section class="gallery" id="ion-trap">
-  <h2>Ion trap &middot; standalone simulations</h2>
-  <p class="note" style="padding:0 0 10px">The collective motion of a chain of trapped ions &mdash; sway, breathing, rocking, zigzag &mdash; as two self-contained pages. The same modes drive the <b>ion modes</b> and <b>ion spatial sound</b> sketches in the demo above. A classical small-displacement normal-mode illustration (James, <i>Appl. Phys. B</i> 66, 181, 1998); sound is frequency-ratio sonification.</p>
-  <div class="cards">
-    <div class="card"><b>Sway and Breathing</b><span>the normal modes of an ion chain, with frequency-ratio sonification &mdash; one self-contained figure</span><a href="ion-sims/collective-ion-motion.html" target="_blank" rel="noopener">open in a tab &#8599;</a></div>
-    <div class="card"><b>Spatial listening</b><span>ion modes on the left, a binaural sphere on the right: choose a mode, start audio, listen from inside (headphones)</span><a href="ion-sims/spatial-listening.html" target="_blank" rel="noopener">open in a tab &#8599;</a></div>
-  </div>
-</section>
-<section class="gallery">
-  <h2>Input sketches</h2>
-  <div class="cards">
-    <div class="card"><b>Ion modes (input)</b><span>Ion modes: normalized motion features and spatial positions.</span><a href="wekinator-p5/sketches/inputs/ion-modes/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Mouse</b><span>x and y of the pointer, 2 features</span><a href="wekinator-p5/sketches/inputs/mouse/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Knobs</b><span>4 virtual knobs, stands in for a sensor box</span><a href="wekinator-p5/sketches/inputs/knobs/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Gesture pad</b><span>draw gestures for the DTW hub</span><a href="wekinator-p5/sketches/inputs/gestures/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Audio spectrum</b><span>loudness, centroid, flux, pitch from the microphone</span><a href="wekinator-p5/sketches/inputs/spectrum/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>MIDI in</b><span>note, velocity, bend and 4 CCs from a controller</span><a href="wekinator-p5/sketches/inputs/midi/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Contact mic</b><span>piezo / contact mic: loudness and onsets, 4 features</span><a href="wekinator-p5/sketches/inputs/contact-mic/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Gamepad</b><span>sticks, triggers and buttons from a game controller</span><a href="wekinator-p5/sketches/inputs/gamepad/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Serial sensors</b><span>numbers from a microcontroller over Web Serial</span><a href="wekinator-p5/sketches/inputs/serial/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-  </div>
-  <h2>Output sketches</h2>
-  <div class="cards">
-    <div class="card"><b>Ion spatial sound</b><span>Moving sound sources in a sphere: calculated tones or two learned ChucK voices.</span><a href="wekinator-p5/sketches/outputs/ion-spatial/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Ion modes (output)</b><span>Ion modes: three continuous outputs steer mode blend, amplitude and speed.</span><a href="wekinator-p5/sketches/outputs/ion-modes/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>three.js torus</b><span>hue, spin and twist of a torus knot</span><a href="wekinator-p5/sketches/outputs/three-torus/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Particles</b><span>a p5 swarm: hue, speed, spread</span><a href="wekinator-p5/sketches/outputs/particles/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Synth</b><span>Web Audio: pitch, filter, vibrato</span><a href="wekinator-p5/sketches/outputs/synth/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Shapes</b><span>a classifier or gesture picks a shape</span><a href="wekinator-p5/sketches/outputs/shapes/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>MIDI out</b><span>continuous outputs become CCs, classes become notes</span><a href="wekinator-p5/sketches/outputs/midi/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>ChucK composer</b><span>write ChucK code that reads the outputs</span><a href="wekinator-p5/sketches/outputs/chuck/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Quantum Bell test</b><span>two simulated qubits, a live CHSH meter</span><a href="wekinator-p5/sketches/outputs/quantum/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Magenta MusicVAE</b><span>outputs steer a latent pad, a 2-bar loop is decoded</span><a href="wekinator-p5/sketches/outputs/magenta/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>RAVE decoder</b><span>each output steers a latent of a neural audio model</span><a href="wekinator-p5/sketches/outputs/rave/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>Hub</b><span>the learner: record, train, run; open it in one tab and any input and output in others</span><a href="wekinator-p5/sketches/hub/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-    <div class="card"><b>All in one</b><span>input, hub and output in a single page</span><a href="wekinator-p5/sketches/all-in-one/index.html" target="_blank" rel="noopener">open in a tab ↗</a></div>
-  </div>
-  <p class="note" style="padding:12px 0 0">To use a sketch in the p5.js web editor, create a sketch and upload that folder's <code>index.html</code>, <code>sketch.js</code> and <code>wekinator-bus.js</code> (plus <code>wekinator.js</code> and <code>rapidlib.js</code> for the hub). Open the hub in one tab and an input and an output in others; they find each other automatically.</p>
-</section>
 </body>
 </html>

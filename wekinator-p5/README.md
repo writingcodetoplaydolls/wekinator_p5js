@@ -1,7 +1,7 @@
 # Wekinator for p5.js
 
 A browser reimplementation of [Rebecca Fiebrink's Wekinator](http://www.wekinator.org/) for the p5.js
-editor. The original structure is genius: **input sketches**, the **Wekinator hub**, and
+editor. It keeps the part that made the original useful: **input sketches**, the **Wekinator hub**, and
 **output sketches** are separate programs that only share a message bus, so any input can drive any
 output and you can swap either side without touching the other.
 
@@ -16,8 +16,12 @@ over, and a small bridge turns the bus into real UDP OSC for Processing / Max / 
 
 ## Try it
 
+For a first class there is a stripped-down version in `starter/`: the mouse as the only input, a
+two-output hub, three ChucK programs of about ten lines each, all on one page, with a worksheet in
+`starter/README.md`.
+
 * `demo/` is a page that hosts the hub with an input and an output sketch beside it, each swappable.
-* `sketches/` are stand-alone p5.js editor sketches. Open the hub in one tab and any input + output in
+* `sketches/` are stand-alone p5 editor sketches. Open the hub in one tab and any input + output in
   other tabs; they find each other over a `BroadcastChannel` (same browser, same origin, which the
   p5 editor's preview frames share).
 * `sketches/all-in-one/` runs an input sketch, the hub and an output sketch in one page with p5
@@ -108,7 +112,6 @@ Not carried over from the original: AdaBoost, decision trees, SVM, decision stum
 Wekinator Input Helper for feature extraction.
 
 #### RapidLib (optional)
-I found this via Phoenix Perry's website.
 
 [RapidLib](https://github.com/mzed/RapidLib) is Michael Zbyszynski's C++ library "inspired by
 Wekinator" (BSD-3) and the engine inside [InteractML](https://github.com/Interactml/iml-ue4) for
@@ -156,12 +159,43 @@ global int   wekClass;                                      // a class output, o
 global Event wekGesture;                                    // broadcast when a DTW gesture is recognised
 ```
 
-Presets cover a filtered drone, an arpeggiator whose scale is chosen by a class output, a grain
-texture, and gesture-triggered drums. Click **Start audio** (browsers need a click), edit, **Run code**.
+Presets: a filtered drone, an arpeggiator whose scale is chosen by a class output, a grain texture,
+gesture-triggered drums, a theremin (for a distance sensor), a blown clarinet model whose breath is a
+pressure sensor, a struck modal bar that fires on contact-mic onsets, a chord pad for a gamepad, a
+16-step drum machine and FM bells. Click **Start audio** (browsers need a click), edit, **Run code**.
 The WebChucK engine (`webchuck.js`, `webchuck.wasm`, about 5 MB) is bundled in `webchuck/` so the
 sketch works where chuck.stanford.edu is not reachable; delete that folder to load it from there.
 `native/wek_osc_player.ck` is the same drone for native ChucK, reading `/wek/outputs` over OSC via
 the bridge, in the style of the original Wekinator's ChucK examples.
+
+## Controllers and sensors
+
+Three input sketches cover hardware beyond the mouse and MIDI. All three work with nothing plugged
+in (an on-screen pad, simulated sensors, synthetic taps), so a class can build the mapping first and
+add the hardware later.
+
+* `sketches/inputs/gamepad`: any controller the browser's Gamepad API sees (Xbox, PlayStation, Switch
+  Pro, generic USB), 10 features: two sticks, two analogue triggers, four face buttons. Press a button
+  on the pad once so the page may read it. Keys WASD / IJKL / Q E / 1–4 drive the on-screen pad.
+* `sketches/inputs/serial`: sensors on a microcontroller over USB with Web Serial (Chrome, Edge,
+  Opera; HTTPS or localhost; the sketch in its own tab, not an iframe). The board prints one line per
+  reading, numbers separated by commas; an optional `# names: distance,pressure` line names the
+  channels. Each channel is auto-scaled to 0–1 from the smallest and largest values seen, so an
+  ultrasonic or time-of-flight distance sensor (cm), an FSR or load cell (0–1023), a bend sensor, a
+  light sensor, a potentiometer or a micro:bit's accelerometer all work unchanged. The page shows an
+  Arduino sketch for an HC-SR04 distance sensor plus an FSR on A0 and a spare analogue pin.
+  Firefox and Safari have no Web Serial: use Chrome, or run `node bridge/osc-bridge.js` and send
+  `/wek/inputs` from a tiny serial-to-OSC script instead.
+* `sketches/inputs/contact-mic`: a piezo disc into the mic or line input, 4 features: level, onset,
+  brightness (zero-crossing rate: fingernail vs palm, metal vs wood), ring (how long the surface keeps
+  vibrating). The browser's echo cancellation, noise suppression and automatic gain are off, there is a
+  gain control (piezos are quiet without a preamp) and a 40 Hz high-pass. "Hold peak" freezes the
+  features for 120 ms after each hit, so a classifier in the hub learns the hit rather than its decay:
+  record a few taps on each object with its class selected, train, and the "struck surface" ChucK
+  preset or the shapes output answers each tap.
+
+Pen pressure from a stylus or a Force Touch trackpad is also available in the browser as
+`PointerEvent.pressure`; the mouse input sketch is the place to add it as a third feature.
 
 ## Quantum: literal, not metaphorical
 
@@ -267,12 +301,13 @@ lib/wekinator-bus.js      transport: BroadcastChannel + iframe postMessage + opt
 lib/wekinator.js          learners (+ optional RapidLib wrappers), hub state machine, JSON format, WekinatorGUI
 lib/vendor/rapidlib.js    RapidLib 1.2.0 (BSD-3), loaded by the hub pages
 sketches/hub              the hub as a p5 editor sketch
-sketches/inputs/*         mouse · knobs · gesture pad · MIDI in · audio spectrum
+sketches/inputs/*         mouse · knobs · gesture pad · MIDI in · audio spectrum · gamepad · serial sensors · contact mic
 sketches/outputs/*        three.js torus knot · p5 particles · Web Audio synth · classifier shapes · MIDI out · ChucK composer · quantum Bell test · Magenta MusicVAE · RAVE decoder
 sketches/outputs/guppy    Python: the Bell test on Quantinuum's Guppy / Selene, driven over OSC
-tools/                    rave_decoder_to_onnx.py (RAVE → ONNX), make_standin_decoder.py (the built-in harmonic model)
+tools/                    rave_decoder_to_onnx.py (RAVE → ONNX), make_standin_decoder.py (the built-in harmonic model), make-landing.py (GitHub Pages landing page)
 sketches/all-in-one       one page, instance mode
 demo/                     hosted demo page (hub + swappable input/output frames)
+starter/                  the smallest version for a first class: mouse input, 2-output hub, three short ChucK outputs (see starter/README.md)
 bridge/osc-bridge.js      WebSocket <-> UDP OSC
 test/                     node test/test.js (learners + hub) · node test/bridge.test.js (OSC) · node test/e2e.js (browser, see file header)
 .github/workflows/        GitHub Pages deploy (build.sh → dist/)

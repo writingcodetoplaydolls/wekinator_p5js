@@ -153,6 +153,18 @@ const errors = [];
   const st2 = await cf.evaluate(() => chuckState());
   check('switching preset replaces the shred', st2.shred != null && st2.declared.ints.includes('wekClass'), JSON.stringify(st2.declared));
   await page.screenshot({ path: SHOTS + '/demo-chuck.png' });
+  // every preset compiles and runs (the console shows "[compile error]" otherwise)
+  const presetNames = await cf.evaluate(() => window.chuckPresets);
+  const bad = [];
+  for (const name of presetNames) {
+    await cf.evaluate((n) => { document.getElementById('console').textContent = ''; document.getElementById('preset').value = n; document.getElementById('preset').dispatchEvent(new Event('change')); }, name);
+    await cf.waitForFunction(() => chuckState().shred != null || /compile error/.test(document.getElementById('console').textContent), null, { timeout: 15000 }).catch(() => {});
+    const r = await cf.evaluate(() => ({ shred: chuckState().shred, log: document.getElementById('console').textContent.trim().slice(-160) }));
+    if (r.shred == null || /compile error/.test(r.log)) bad.push(name + ': ' + r.log);
+    await page.waitForTimeout(400);
+  }
+  check('all ' + presetNames.length + ' ChucK presets compile and run', bad.length === 0, bad.join(' | ').slice(0, 400) || presetNames.length + ' presets');
+  await cf.evaluate(() => { document.getElementById('preset').value = window.chuckPresets[0]; document.getElementById('preset').dispatchEvent(new Event('change')); });
 
   // Quantum output: exact CHSH from the simulator, driven by the Bell preset
   await page.selectOption('#hubSel', 'bell'); await page.waitForTimeout(1500);
@@ -178,6 +190,38 @@ const errors = [];
   const unc2 = await specF.evaluate(() => document.getElementById('unc').textContent);
   check('window change keeps Δt·Δf = 1', /Δt·Δf = 1\.00/.test(unc2) && unc2 !== unc, unc2);
 
+
+  // Gamepad input: no controller in headless Chromium -> on-screen pad; keys drive the features
+  await page.selectOption('#inSel', 'gamepad'); await page.waitForTimeout(1200);
+  const gpF = page.frames().find((f) => f.url().includes('inputs/gamepad'));
+  const gpBox = await page.locator('#inFrame').boundingBox(); await page.mouse.click(gpBox.x + 5, gpBox.y + gpBox.height - 5);
+  await page.keyboard.down('d'); await page.keyboard.down('1'); await page.waitForTimeout(500);
+  const gp = await page.evaluate(() => ({ names: wek.inputNames, v: wek.currentInputs.map((x) => +x.toFixed(2)), live: performance.now() - wek.lastInputTime < 1000 }));
+  await page.keyboard.up('d'); await page.keyboard.up('1'); await page.waitForTimeout(400);
+  const gp2 = await page.evaluate(() => wek.currentInputs.map((x) => +x.toFixed(2)));
+  check('gamepad input: 10 features, key D pushes the left stick right and key 1 presses A', gp.live && gp.names.length === 10 && gp.v[0] > 0.95 && gp.v[6] === 1 && gp2[6] === 0 && Math.abs(gp2[0] - 0.5) < 0.05, JSON.stringify(gp) + ' -> ' + JSON.stringify(gp2));
+
+  // Serial sensors: simulated sensors, then lines "from a board" through the parser with auto-scaling
+  await page.selectOption('#inSel', 'serial'); await page.waitForTimeout(1200);
+  const seF = page.frames().find((f) => f.url().includes('inputs/serial'));
+  await seF.click('#sim'); await page.waitForTimeout(600);
+  const se1 = await page.evaluate(() => ({ names: wek.inputNames, v: wek.currentInputs.map((x) => +x.toFixed(2)), live: performance.now() - wek.lastInputTime < 1000 }));
+  check('serial input: simulated distance + pressure reach the hub', se1.live && se1.names.join() === 'distance,pressure' && se1.v.length === 2, JSON.stringify(se1));
+  await seF.click('#sim'); // stop the simulation, then feed parsed lines as a board would
+  await seF.evaluate(() => { serialHandleLine('# names: cm,fsr,light'); serialHandleLine('10,0,300'); serialHandleLine('200,1023,700'); serialHandleLine('105,512,500'); });
+  await seF.evaluate(() => { window._sim = true; }); // nothing to do: parser state is already in place
+  await page.waitForTimeout(400);
+  const se2 = await seF.evaluate(() => ({ names: names.slice(), raw: raw.slice(), feat: feat.map((v) => +v.toFixed(2)), lo: lo.slice(), hi: hi.slice() }));
+  check('serial parser names channels and auto-scales each to 0-1', se2.names.join() === 'cm,fsr,light' && se2.feat.join() === '0.5,0.5,0.5' && se2.lo[0] === 10 && se2.hi[1] === 1023, JSON.stringify(se2));
+
+  // Contact mic: no microphone in headless -> test taps; hits are counted and features move
+  await page.selectOption('#inSel', 'contact-mic'); await page.waitForTimeout(1200);
+  const cmF = page.frames().find((f) => f.url().includes('inputs/contact-mic'));
+  await cmF.click('#start'); await page.waitForTimeout(3500);
+  const cm = await cmF.evaluate(() => contactState());
+  const cmHub = await page.evaluate(() => ({ names: wek.inputNames, v: wek.currentInputs.map((x) => +x.toFixed(2)), live: performance.now() - wek.lastInputTime < 1000 }));
+  check('contact mic input: test taps register as hits, 4 features reach the hub', cm.running && cm.test && cm.hits >= 2 && cmHub.live && cmHub.names.join() === 'level,onset,brightness,ring' && cmHub.v[3] > 0, JSON.stringify({ cm, cmHub }));
+  await page.screenshot({ path: SHOTS + '/demo-contact-mic.png' });
 
   // RapidLib learners available in the hub (vendored rapidlib.js on the demo page)
   await page.selectOption('#hubSel', 'reg3'); await page.waitForTimeout(800);
@@ -250,6 +294,34 @@ const errors = [];
     check('without any checkpoint the sketch falls back to a procedural decoder', fb.modelState === 'fallback' && fb.notes > 0 && errs.length === 0, JSON.stringify(fb) + ' ' + errs.join('|'));
     await p4.close(); }
   ckptOffline = false;
+
+  // Starter version: mouse -> 2-output hub -> one of three ChucK programs, on its own page
+  await page.goto(`http://localhost:${PORT}/starter/index.html`); await page.waitForTimeout(1500);
+  const stIn = page.frames().find((f) => f.url().includes('starter/inputs/mouse')), stOut = page.frames().find((f) => f.url().includes('starter/outputs/chuck-tone'));
+  check('starter page loads the mouse input and the ChucK tone output', !!stIn && !!stOut, page.frames().map((f) => f.url().split('/').slice(-3).join('/')).join(', '));
+  await stOut.click('#start');
+  await stOut.waitForFunction(() => chuckState().shred != null || document.getElementById('warn').textContent.startsWith('ChucK'), null, { timeout: 30000 });
+  const sb = await page.locator('#inFrame').boundingBox();
+  await page.mouse.move(sb.x + sb.width * 0.1, sb.y + sb.height * 0.1); await page.waitForTimeout(300);
+  await page.evaluate(() => { wek.setOutputs([0.1, 0.2]); wek.startRecording(); }); await page.waitForTimeout(600); await page.evaluate(() => wek.stopRecording());
+  await page.mouse.move(sb.x + sb.width * 0.9, sb.y + sb.height * 0.9); await page.waitForTimeout(300);
+  await page.evaluate(() => { wek.setOutputs([0.9, 0.8]); wek.startRecording(); }); await page.waitForTimeout(600); await page.evaluate(() => wek.stopRecording());
+  await page.evaluate(() => new Promise((res) => { wek.on('trained', res); wek.train(); }));
+  await page.evaluate(() => wek.startRunning()); await page.waitForTimeout(800);
+  const stv = await stOut.evaluate(async () => ({ s: chuckState(), w0: await chuckGetFloat('wek0'), w1: await chuckGetFloat('wek1') }));
+  check('starter: trained mapping reaches ChucK globals wek0/wek1 (~0.9, ~0.8 at bottom-right)', stv.s.shred != null && stv.w0 > 0.7 && stv.w1 > 0.6, JSON.stringify(stv));
+  const starterBad = [];
+  for (const name of ['beat', 'pluck']) {
+    await page.selectOption('#outSel', name); await page.waitForTimeout(1200);
+    const f = page.frames().find((fr) => fr.url().includes('starter/outputs/chuck-' + name));
+    await f.click('#start');
+    await f.waitForFunction(() => chuckState().shred != null || /compile error|could not start/.test(document.getElementById('console').textContent + document.getElementById('warn').textContent), null, { timeout: 30000 }).catch(() => {});
+    const r = await f.evaluate(async () => ({ shred: chuckState().shred, log: document.getElementById('console').textContent.trim().slice(-120), warn: document.getElementById('warn').textContent, w0: await chuckGetFloat('wek0') }));
+    if (r.shred == null || !(r.w0 > 0.7)) starterBad.push(name + ': ' + JSON.stringify(r));
+  }
+  check('starter: beat and pluck programs compile and receive the running outputs', starterBad.length === 0, starterBad.join(' | ').slice(0, 300) || 'both ok');
+  await page.screenshot({ path: SHOTS + '/starter.png' });
+  await page.evaluate(() => wek.stopRunning());
 
   // standalone sketches: hub + all-in-one, for console errors
   for (const u of ['sketches/hub/index.html', 'sketches/all-in-one/index.html', 'sketches/outputs/synth/index.html']) {
